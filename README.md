@@ -39,3 +39,7 @@ node tests/browser.mjs index.html captures
 - Consommations : EFSA PRIMo rév. 3.1, CC BY 4.0, https://doi.org/10.5281/zenodo.4447293 (données converties en JSON).
 
 Aide à la décision, sans valeur d'avis officiel ni de conseil juridique.
+
+## Facteurs de transformation
+
+`data/pf.json` : facteurs médians de la [base européenne](https://zenodo.org/records/1488653) (BfR, BPI, RIVM pour l'EFSA, 2018), licence CC BY 4.0, études jusqu'au 30/06/2016. Données fixes, converties par `pipeline/convert_pf.py`. Jamais appliqués automatiquement.

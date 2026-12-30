@@ -72,7 +72,7 @@
         ${r.uType === "own" ? F("Incertitude du laboratoire (%)", `results.${k}.u`, { num: true }) + F("Référence de cette incertitude", `results.${k}.uReason`) : ""}
         ${c.state === "transforme" || c.state === "composite" ? F(c.state === "composite" ? "Part de l'ingrédient ou facteur global" : "Facteur de transformation", `results.${k}.pf`, { num: true, hint: "Supérieur à 1 si le résidu se concentre." }) + F("Source du facteur", `results.${k}.pfSource`) : ""}
         ${F("Cancérogène ou mutagène, sans seuil ?", `results.${k}.cmr`, { opts: YN })}</div>
-        <div class="checks">${C("Non quantifié", `results.${k}.nd`)}</div>${lmrInfo(v.items[k])}
+        <div class="checks">${C("Non quantifié", `results.${k}.nd`)}</div>${c.state === "transforme" ? factors(r.residueId, c.productId, c.productName, k) : ""}${lmrInfo(v.items[k])}
         <details${r.lmrManual || r.arfdManual || r.adiManual ? " open" : ""}><summary>Corriger une valeur officielle</summary><div class="grid">${F("LMR retenue (mg/kg)", `results.${k}.lmrManual`, { num: true })}${F("Source de cette LMR", `results.${k}.lmrSource`)}${F("ARfD (mg/kg pc)", `results.${k}.arfdManual`, { num: true })}${F("DJA (mg/kg pc/jour)", `results.${k}.adiManual`, { num: true })}${F("Source de la valeur toxicologique", `results.${k}.vtrSource`)}</div></details></div>`).join("")}
       <div class="row"><button class="btn" data-do="addres">Ajouter une substance</button></div>
       <h3>Laboratoire et prélèvement</h3><div class="grid">${F("Laboratoire", "lab.name")}${F("Numéro de rapport", "lab.report")}${F("Accrédité ISO/CEI 17025 pour cette analyse ?", "lab.iso", { opts: YN })}${F("Prélèvement", "lab.sampling", { area: true, span: true, ph: "Qui, combien d'unités, quelle méthode" })}</div>${next("verdict", "Voir le verdict")}</section>`;
@@ -150,6 +150,20 @@
   const learn = Learn.make({ E, Rules, esc, srcs, I, MEASURE, TONE, adoptCase(n) { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ce cas ?")) return; c = n; go("verdict"); toast("Cas ouvert comme dossier : complétez-le"); } });
 
 
+  /* ---------- Facteurs de transformation (base européenne, études jusqu'au 30/06/2016) ---------- */
+  const PF = raw("pf");
+  const KIND = [[/^huile/i, /\boil\b/], [/^vin$/i, /wine/], [/^jus/i, /juice/], [/^farine/i, /flour/], [/^raisins secs/i, /raisin|dried/], [/tomate/i, /paste|puree/]];
+  const GLOSS = { "oil, native": "huile vierge", "oil, pressed, refined": "huile de pression raffinée", "oil, extracted, refined": "huile d'extraction raffinée", "oil, extracted, crude": "huile d'extraction brute", "oil, pressed, crude": "huile de pression brute", "wine, red": "vin rouge", "wine, white": "vin blanc", juice: "jus", "juice, pasteurised": "jus pasteurisé", "juice, sterilised": "jus stérilisé", "juice, clarified": "jus clarifié", raisin: "raisins secs", flour: "farine", "white flour": "farine blanche", "wholemeal flour": "farine complète", paste: "concentré", puree: "purée", "fruit, canned": "fruit en conserve", "fruit, dried": "fruit séché", pulp: "pulpe", must: "moût", beer: "bière", "pomace, wet": "marc humide" };
+  const REL = { Yes: ["ok", "fiable"], Indicative: ["warn", "indicatif"], No: ["bad", "fiabilité non établie"] };
+  function factors(residueId, productId, label, target) {
+    const subs = PF.residues[residueId] || [], p = productId && E.product(productId); if (!residueId || !p) return "";
+    let rows = PF.rows.filter(r => subs.includes(r[0]) && r[1] === p.code);
+    const kind = KIND.find(([re]) => re.test(label || "")), near = kind ? rows.filter(r => kind[1].test(r[2])) : rows;
+    const head = `<h4>Facteurs de transformation connus</h4>`, foot = `<p class="small muted">Base européenne BfR, BPI et RIVM pour l'EFSA (CC BY 4.0), études jusqu'au 30/06/2016. Valeurs sans caractère obligatoire : vérifiez que le procédé est le vôtre.</p>${srcs(["bfr"])}`;
+    if (!near.length) return `<div class="pf">${head}<p class="small">Aucun facteur dans la base pour cette substance et ce produit. Utilisez vos analyses ou une étude, et citez-la.</p>${foot}</div>`;
+    return `<div class="pf">${head}<div class="tw"><table><thead><tr><th>Produit obtenu</th><th class="n">Facteur médian</th><th class="n">Études</th><th>Fiabilité</th><th></th></tr></thead><tbody>${near.map(r => { const name = GLOSS[r[2]] ? `${GLOSS[r[2]]} <span class="hint">${esc(r[2])}</span>` : esc(r[2]); return `<tr><td>${name}</td><td class="n" data-l="Facteur médian">${r[4] ? "< " : ""}${E.fmt(r[3])}</td><td class="n" data-l="Études">${r[6]}</td><td data-l="Fiabilité"><span class="pill ${(REL[r[5]] || REL.No)[0]}">${(REL[r[5]] || REL.No)[1]}</span></td><td>${r[4] ? '<span class="hint">borne haute seulement</span>' : `<button class="btn sm" data-do="usepf" data-t="${target}" data-v="${r[3]}" data-src="${esc(`Base européenne des facteurs de transformation (EFSA, 2018), médiane, ${r[0]}, ${r[2]}, ${r[6]} étude${r[6] > 1 ? "s" : ""}, ${(REL[r[5]] || REL.No)[1]}`)}">Utiliser</button>`}</td></tr>`; }).join("")}</tbody></table></div>${foot}</div>`;
+  }
+
   /* ---------- Vérification rapide : un produit, une substance, un résultat ---------- */
   let q = { productId: null, productName: "", residueId: null, name: "", value: "", date: "", processed: false, pf: "", pfSource: "" };
   function quickCase() {
@@ -171,7 +185,7 @@
     else head = ["bad", "Hors des clous", `${E.fmt(i.x)} mg/kg dépasse la limite de ${E.fmt(i.limit)} mg/kg, soit ${E.fmt(i.x / i.limit, 3)} fois.`];
     const arfd = i.x > i.limit && i.acute && i.acute.pct !== null ? `<p>Exposition aiguë estimée : <strong>${E.fmt(i.acute.pct, 3)} %</strong> de ${i.acute.basis === "ARfD" ? "l'ARfD" : "la DJA"}${i.acute.pct > 100 ? " : risque à retenir." : "."}</p>` : "";
     const pf = q.processed && i.pf ? `<p>Limite du produit transformé : limite du produit brut × ${E.fmt(i.pf)}. Source du facteur : ${esc(q.pfSource || "à préciser")}.</p>` : "";
-    return `<div class="verdict ${head[0]}"><div class="big">${head[1]}</div><p>${esc(head[2])}</p>${pf}${i.noPf ? "" : arfd}</div>${info}${srcs(i.src)}<div class="row"><button class="btn main" data-do="quickopen">Ouvrir un dossier avec ces données</button></div>`;
+    return `<div class="verdict ${head[0]}"><div class="big">${head[1]}</div><p>${esc(head[2])}</p>${pf}${i.noPf ? "" : arfd}</div>${q.processed ? factors(q.residueId, q.productId, q.productName, "q") : ""}${info}${srcs(i.src)}<div class="row"><button class="btn main" data-do="quickopen">Ouvrir un dossier avec ces données</button></div>`;
   }
   const quickDraw = () => { const z = $("#q-out"); if (z) z.innerHTML = quickOut(); };
   V.verifier = () => `<section class="sec">${H("Vérifier une limite", "Exemple : des dattes ou des haricots, une substance, votre résultat.")}<div class="grid">
@@ -269,6 +283,11 @@
     waive(b) { const t = document.getElementById("w-" + b.dataset.id).value.trim(); if (t.length < 20) return toast("La justification est trop courte"); if (!c.author.trim()) { toast("Indiquez le relecteur en haut de page"); return; } c.waivers[b.dataset.id] = { text: t, author: c.author, at: E.today(), sig: b.dataset.sig }; draw(); },
     print() { $("#report").innerHTML = report(); print(); }, erase() { if (confirm("Effacer ce dossier du navigateur ?")) { c = E.blank(); go("cas"); } },
     async copy(b) { const t = document.getElementById("t" + b.dataset.k); try { await navigator.clipboard.writeText(t.textContent); toast("Texte copié"); } catch { getSelection().selectAllChildren(t); toast("Texte sélectionné : Ctrl + C pour copier"); } },
+    usepf(b) {
+      if (b.dataset.t === "q") { q.pf = E.fmt(+b.dataset.v); q.pfSource = b.dataset.src; $("#q-pfv").value = q.pf; $("#q-pfs").value = q.pfSource; quickDraw(); }
+      else { Object.assign(c.results[+b.dataset.t], { pf: E.fmt(+b.dataset.v), pfSource: b.dataset.src }); draw(); }
+      toast("Facteur repris : vérifiez qu'il correspond à votre procédé");
+    },
     theme() { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); },
     check() { check(true); }, feeds,
     quickopen() { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ces données ?")) return; c = quickCase(); go("cas"); toast("Dossier créé : complétez-le"); },

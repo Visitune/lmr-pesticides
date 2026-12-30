@@ -24,7 +24,7 @@ async function tour(w, h, dark, name) {
   if (dark) await p.J("[...document.querySelectorAll('[data-do=theme]')][0].click()");
   /* vrais clics et vraies frappes : un champ rempli par programme ne prouve pas qu'on peut le saisir */
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const click = async (sel, hold = 0) => { const a = await p.J(`const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`); if (!a) return false; for (const type of ["mousePressed", "mouseReleased"]) { await p.S("Input.dispatchMouseEvent", { type, ...a, button: "left", clickCount: 1 }); await wait(hold); } await wait(250); return true; };
+  const click = async (sel, hold = 0) => { const a = await p.J(`const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center',behavior:'instant'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`); if (!a) return false; for (const type of ["mousePressed", "mouseReleased"]) { await p.S("Input.dispatchMouseEvent", { type, ...a, button: "left", clickCount: 1 }); await wait(hold); } await wait(250); return true; };
   const type = async t => { for (const ch of t) { await p.S("Input.dispatchKeyEvent", { type: "keyDown", text: ch, key: ch }); await p.S("Input.dispatchKeyEvent", { type: "keyUp", key: ch }); await wait(20); } await wait(250); };
   await p.J("LMRApp.go('verifier')"); await click('[id="c-q.product"]'); await type("datt"); await click('[id="o-q.product-0"]', 400); await click('[id="c-q.residue"]'); await type("chlorpy"); await click('[id="o-q.residue-0"]', 400); await click("#q-value"); await type("0,05");
   check(await p.J("return (document.querySelector('#q-out .verdict .big')||{}).textContent==='Hors des clous'&&document.activeElement.id==='q-value'"), name + " vérification saisie à la souris et au clavier");
@@ -33,9 +33,13 @@ async function tour(w, h, dark, name) {
   await click('[id="o-q.product-0"]'); await click("#q-pfv"); await p.J("document.getElementById('q-value').value=''"); await click("#q-value"); await type("0,05");
   check(await p.J("return document.querySelector('#q-out .verdict .big').textContent==='Facteur de transformation nécessaire'"), name + " huile : pas de conclusion sans facteur");
   await click("#q-pfv"); await type("5"); check(await p.J("return /clous|incertitude/.test(document.querySelector('#q-out .verdict .big').textContent)"), name + " huile : verdict avec facteur");
+  await p.J("LMRApp.go('verifier');const i=document.getElementById('c-q.product');i.value=''"); await click('[id="c-q.product"]'); await type("huile d'oli"); await click('[id="o-q.product-0"]');
+  await p.J("document.getElementById('c-q.residue').value=''"); await click('[id="c-q.residue"]'); await type("lambda"); await click('[id="o-q.residue-0"]');
+  await click('[data-do="usepf"]'); check(await p.J("return document.getElementById('q-pfv').value!==''&&/Base européenne/.test(document.getElementById('q-pfs').value)&&/clous|incertitude/.test(document.querySelector('#q-out .verdict .big').textContent)"), name + " facteur de la base repris pour l'huile d'olive");
+  check(await p.J("return document.documentElement.scrollWidth<=innerWidth"), name + " tableau des facteurs sans débordement"); await p.shot("huile", true);
   await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas')"); await click("#f-company"); await type("Essai");
   check(await p.J("return LMRApp.c.company==='Essai'&&document.activeElement.id==='f-company'"), name + " dossier saisissable");
-  await click('input[data-p="where.stock"]'); check(await p.J("return LMRApp.c.where.stock===true"), name + " case à cocher au clic");
+  check(await p.J("return LMRApp.c.where.pro===false"), name + " case décochée au départ"); await click('input[data-p="where.pro"]'); check(await p.J("return LMRApp.c.where.pro===true"), name + " case à cocher au clic");
   await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('accueil')");
   check(await p.J("return document.body.dataset.view==='accueil'&&document.querySelectorAll('.path').length===2"), name + " accueil : deux parcours");
   check(await p.J("const v=e=>getComputedStyle(document.querySelector(e)).display!=='none';return innerWidth>=1000?v('#side')&&!v('#bottom'):!v('#side')&&v('#bottom')"), name + " menu adapté à l'écran");

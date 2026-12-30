@@ -10,7 +10,7 @@ if(b.length){console.error(b.join('\\n'));process.exit(1)}"""], cwd=A, capture_o
     if chk.returncode: sys.exit("Construction refusée :\n" + chk.stderr)
     for s in json.loads((A / "sources.json").read_text(encoding="utf-8")):
         if not (s["url"].startswith("https://") and s["q"] and s["checked"]): sys.exit("source incomplète : " + s["id"])
-    files = {p: json.loads((D / p).read_text(encoding="utf-8")) for p in ("lmr.json", "substances.json", "agrinfo.json", "textes.json", "reviewed.json", "primo.json", "manifest.json")}
+    files = {p: json.loads((D / p).read_text(encoding="utf-8")) for p in ("lmr.json", "substances.json", "agrinfo.json", "textes.json", "reviewed.json", "primo.json", "pf.json", "manifest.json")}
     files["sources.json"] = json.loads((A / "sources.json").read_text(encoding="utf-8"))
     tag = lambda n, o: f'<script type="application/json" id="d-{n[:-5]}">' + json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
     js = "\n".join((A / f).read_text(encoding="utf-8") for f in ("engine.js", "rules.js", "reviewer.js", "update.js", "learn.js", "ui.js"))
