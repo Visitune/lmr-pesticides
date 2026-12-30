@@ -22,6 +22,7 @@ async function tour(w, h, dark, name) {
   console.log(name, "bandeau :", await p.J("return document.querySelector('#banner').innerText.replace(/\\s+/g,' ').slice(0,260)"));
   check(await p.J("return document.body.dataset.tab==='accueil'&&document.querySelectorAll('.path').length===2"), name + " accueil : deux parcours");
   check(await p.J("const v=e=>getComputedStyle(document.querySelector(e)).display!=='none';return innerWidth>=1000?v('#side')&&!v('#bottom'):!v('#side')&&v('#bottom')"), name + " menu adapté à l'écran");
+  if (w >= 1000) check(await p.J("return document.querySelector('.hero').getBoundingClientRect().width >= (document.documentElement.clientWidth-264)*.9"), name + " le contenu occupe la largeur");
   await p.J("LMRApp.go('simulateur')");
   const cases = await p.J("const o=[];for(const b of [...document.querySelectorAll('.case')].map(b=>b.dataset.id)){document.querySelector('.case[data-id='+b+']').click();const s=LMRApp.learn.sim,c=LMRApp.learn.simCase(s),v=Engine.evaluate(c),i=v.items[0];o.push([b,s.r.label.slice(0,20),s.p.label.slice(0,20),i.limit,i.x,v.status,v.measure,v.danger,document.querySelectorAll('.lvl').length])}return o");
   if (name === "bureau") cases.forEach(c => console.log("   cas", c.join(" | ")));
@@ -49,6 +50,6 @@ async function tour(w, h, dark, name) {
   }
   await p.close();
 }
-try { await Promise.all([[1280, 900, false, "bureau"], [1280, 900, true, "sombre"], [390, 844, false, "mobile"]].filter(x => !only || only === x[3]).map(x => tour(...x))); } catch (e) { bad.push(e.message); console.log(e); }
+try { await Promise.all([[1280, 900, false, "bureau"], [1280, 900, true, "sombre"], [390, 844, false, "mobile"], [1920, 1080, false, "large"]].filter(x => !only || only === x[3]).map(x => tour(...x))); } catch (e) { bad.push(e.message); console.log(e); }
 const known = errors.filter(e => !/lmr-pesticides\/main\/data\/manifest\.json/.test(e) || process.env.STRICT); known.forEach(e => check(false, e)); if (errors.length !== known.length) console.log("(dépôt pas encore publié : manifeste absent)");
 sock.close(); proc.kill(); console.log(bad.length ? bad.length + " échec(s)" : "tout est bon"); process.exit(bad.length ? 1 : 0);

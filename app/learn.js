@@ -1,4 +1,4 @@
-/* Espace « comprendre et s'entraîner » : accueil, parcours, simulateur 3D, quiz.
+/* Espace « comprendre et s'entraîner » : accueil, parcours, simulateur, quiz.
    Aucune règle propre : les verdicts et obligations viennent du moteur et de rules.js, les textes cités de sources.json. */
 (function (root, make) { const m = make(); if (typeof module === "object" && module.exports) module.exports = m; else root.Learn = m; })(this, function () {
   const LEVELS = {
@@ -57,14 +57,11 @@
     const MEASURE = x.MEASURE, TONE = x.TONE;
     let step = 0, sim = null, quiz = { n: 0, score: 0, pick: null };
 
-    /* ---------- Jauge 3D ---------- */
-    const box = (cls, label) => `<div class="col ${cls}" data-col="${cls}"><div class="cub"><i class="f ft"></i><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f tp"></i></div><span class="cl">${label}</span></div>`;
-    const gauge = (id, caption) => `<figure class="g3d" id="${id}"><div class="scene" data-3d tabindex="0" role="img" aria-label="${caption}. Flèches du clavier pour tourner."><div class="world"><div class="floor"></div>${box("g-res", "Résultat")}${box("g-low", "Moins l'incertitude")}${box("g-lim", "Limite")}<div class="plane"><span>Limite</span></div></div></div><figcaption class="small muted">Faites glisser pour tourner.</figcaption></figure>`;
-    function setGauge(node, i) {
-      if (!node || !i) return;
-      const L = i.limit || 0, r = i.x || 0, low = i.low ?? r, max = Math.max(r, L, 1e-9) * 1.12, w = node.querySelector(".world");
-      w.style.setProperty("--res", (r / max).toFixed(4)); w.style.setProperty("--low", (low / max).toFixed(4)); w.style.setProperty("--lim", (L / max).toFixed(4));
-      node.classList.toggle("over", low > L); node.classList.toggle("near", r > L && low <= L);
+    /* ---------- Comparaison à la limite (barres à plat) ---------- */
+    function bars(i) {
+      const L = i.limit || 0, max = Math.max(i.x || 0, L, 1e-9) * 1.08, pc = n => (n / max * 100).toFixed(2), low = i.low ?? i.x;
+      const bar = (t, n, cls) => `<div class="bl"><span>${t}</span><b>${E.fmt(n)} mg/kg</b></div><div class="bt"><i class="${cls}" style="width:${pc(n)}%"></i><u style="left:${pc(L)}%"></u></div>`;
+      return `<div class="cmp">${bar("Résultat", i.x, i.x > L ? (low > L ? "over" : "near") : "")}${bar("Après incertitude", low, low > L ? "over" : "")}<p class="small muted"><span class="key"></span>Limite : ${E.fmt(L)} mg/kg</p></div>`;
     }
 
     /* ---------- Simulateur ---------- */
@@ -96,11 +93,11 @@
       const c = simCase(sim), v = E.evaluate(c), i = v.items[0], D = Rules.list(c, v, E);
       const pct = i.acute && i.acute.pct !== null ? i.acute.pct : null;
       const groups = Object.entries(LEVELS).map(([k, [t, d]]) => { const L = D.filter(a => a.lvl === k); return L.length ? `<div class="lvl ${k}"><h4>${t} <span class="count">${L.length}</span></h4><p class="small muted">${d}</p>${L.map(a => `<details><summary><span class="grow">${esc(a.t)}</span><span class="when">${a.delay}</span></summary><p>${esc(a.d)}</p><p class="small muted">Qui : ${esc(a.who)}. Preuve : ${esc(a.proof)}.</p>${srcs(a.src)}</details>`).join("")}</div>` : ""; }).join("");
-      return { c, v, i, html: `<div class="verdict ${TONE[v.status]}"><div class="big">${E.LABEL[v.status]} · ${MEASURE[v.measure]}</div><p>${esc(why(v))}</p>${v.deadline ? `<strong>Autorité à informer au plus tard le ${E.frDate(v.deadline)}.</strong>` : "<strong>Pas d'information obligatoire de l'autorité dans cette situation.</strong>"}</div>
+      return { c, v, i, html: `<div class="o-a"><div class="verdict ${TONE[v.status]}"><div class="big">${E.LABEL[v.status]} · ${MEASURE[v.measure]}</div><p>${esc(why(v))}</p>${v.deadline ? `<strong>Autorité à informer au plus tard le ${E.frDate(v.deadline)}.</strong>` : "<strong>Pas d'information obligatoire de l'autorité dans cette situation.</strong>"}</div>
         <div class="stats"><div><span>Limite applicable</span><b>${E.fmt(i.limit)}</b><small>mg/kg</small></div><div><span>Résultat</span><b>${E.fmt(i.x)}</b><small>mg/kg</small></div><div><span>Après incertitude</span><b>${E.fmt(i.low)}</b><small>mg/kg</small></div><div class="${pct > 100 ? "bad" : ""}"><span>Exposition aiguë</span><b>${pct === null ? "–" : E.fmt(pct, 3) + " %"}</b><small>${pct === null ? "pas de valeur de référence" : "de " + (i.acute.basis === "ARfD" ? "l'ARfD" : "la DJA")}</small></div></div>
-        ${i.origin ? `<p class="small muted">Limite : ${esc(i.origin)}.</p>` : ""}
-        <h3>Ce que vous devez faire</h3>${D.length ? groups : "<p>Aucune action particulière : conservez le résultat et la LMR utilisée.</p>"}
-        <h3>Le raisonnement</h3><ol class="steps">${i.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${srcs(i.src)}` };
+        ${bars(i)}${i.origin ? `<p class="small muted">Texte fixant la limite : ${esc(i.origin)}.</p>` : ""}
+        <h3>Le raisonnement</h3><ol class="steps">${i.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${srcs(i.src)}</div>
+        <div class="o-b"><h3>Ce que vous devez faire</h3>${D.length ? groups : "<p>Aucune action particulière : conservez le résultat et la LMR utilisée.</p>"}</div>` };
     }
     const seg = (name, label, opts) => `<fieldset class="seg"><legend>${label}</legend><div>${opts.map(([k, t]) => `<label><input type="radio" name="sim-${name}" data-sim="${name}" value="${k}"${String(sim[name]) === k ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>`;
     const slider = () => Math.round(Math.log(sim.k / .3) / Math.log(10 / .3) * 100);
@@ -108,14 +105,13 @@
       const o = simOut(), z = document.getElementById("sim-out"); if (!z) return;
       const open = [...z.querySelectorAll("details[open] summary .grow")].map(e => e.textContent);
       z.innerHTML = o.html; z.querySelectorAll("details summary .grow").forEach(e => { if (open.includes(e.textContent)) e.closest("details").open = true; });
-      setGauge(document.getElementById("sim-g"), o.i);
       document.getElementById("sim-k").textContent = `${E.fmt(o.i.x)} mg/kg, soit ${E.fmt(sim.k, 2)} fois la limite`;
     }
 
     const views = {
       accueil(c) {
         const busy = c.productId || c.lot;
-        return `<section class="hero3d"><div class="hero-txt"><p class="eyebrow">Résidus de pesticides · Union européenne et France</p><h2 class="display">Un résultat dépasse la limite.<br>Que devez-vous faire ?</h2><p class="lead">Apprenez sur des cas réels, puis traitez le vôtre. Chaque réponse renvoie au texte officiel.</p></div>${gauge("hero-g", "Comparaison d'un résultat, de sa valeur corrigée et de la limite")}</section>
+        return `<section class="hero"><p class="eyebrow">Résidus de pesticides · Union européenne et France</p><h2 class="display">Un résultat dépasse la limite. Que devez-vous faire ?</h2><p class="lead">Apprenez sur des cas réels, puis traitez le vôtre. Chaque réponse renvoie au texte officiel.</p></section>
         <div class="paths">
           <article class="path learn"><span class="path-ic">${I("book")}</span><h3>Comprendre et s'entraîner</h3><p>Le parcours d'un dépassement, un simulateur, des cas à tester et un quiz.</p><div class="row"><button class="btn main" data-tab="simulateur">Tester un cas</button><button class="btn" data-tab="comprendre">Voir le parcours</button></div></article>
           <article class="path work"><span class="path-ic">${I("folder")}</span><h3>Traiter un dépassement</h3><p>Verdict, risque, dispositions datées, revue critique et dossier à imprimer.</p><div class="row"><button class="btn main" data-tab="cas">${busy ? "Reprendre mon dossier" : "Commencer mon dossier"}</button><button class="btn" data-do="example">Voir un exemple rempli</button></div></article>
@@ -133,8 +129,7 @@
         if (!sim) sim = preset("tomate");
         return `<header class="ph"><h2>Simulateur</h2><p class="muted">Choisissez un cas, changez les conditions, et voyez ce que la réglementation impose. Les limites sont celles d'aujourd'hui.</p></header>
         <div class="cases" role="group" aria-label="Cas types">${CASES.map(k => `<button class="case" data-learn="case" data-id="${k.id}" aria-pressed="${sim.id === k.id}"><b>${k.t}</b><span>${k.sub}</span></button>`).join("")}</div>
-        <div class="lab"><div class="lab-ctl sec"><p class="what"><b>${esc(sim.p.label)}</b><br>${esc(sim.r.label)}</p>${gauge("sim-g", "Résultat simulé comparé à la limite")}
-          <label for="sim-slide">Résultat du laboratoire : <output id="sim-k"></output></label><input id="sim-slide" type="range" min="0" max="100" value="${slider()}" data-sim="k">
+        <div class="lab"><div class="lab-ctl sec"><p class="what"><b>${esc(sim.p.label)}</b><br>${esc(sim.r.label)}</p><label for="sim-slide">Résultat du laboratoire : <output id="sim-k"></output></label><input id="sim-slide" type="range" min="0" max="100" value="${slider()}" data-sim="k">
           ${seg("where", "Où est le lot ?", [["stock", "Chez moi"], ["pro", "Chez des pros"], ["conso", "Chez des consommateurs"]])}
           ${seg("audience", "Pour qui ?", [["general", "Tout public"], ["bebe", "Bébés"]])}
           ${seg("context", "Qui a fait l'analyse ?", [["autocontrole", "Moi ou mon client"], ["officiel", "L'État"]])}
@@ -154,7 +149,6 @@
 
     function after(tab) {
       if (tab === "simulateur") refresh();
-      if (tab === "accueil") { const n = document.getElementById("hero-g"); setTimeout(() => setGauge(n, { x: .018, low: .009, limit: .01 }), 60); }
     }
     function act(b, redraw) {
       const k = b.dataset.learn;
@@ -170,16 +164,7 @@
       sim[t.dataset.sim] = t.dataset.sim === "k" ? .3 * Math.pow(10 / .3, t.value / 100) : t.value; refresh(); return true;
     }
 
-    /* rotation des scènes : souris, doigt, clavier */
-    let drag = null;
-    const turn = (s, dx, dy) => { const w = s.querySelector(".world"), ry = Math.max(-70, Math.min(70, +(w.dataset.ry ?? -28) + dx)), rx = Math.max(-40, Math.min(2, +(w.dataset.rx ?? -16) + dy)); w.dataset.ry = ry; w.dataset.rx = rx; w.style.setProperty("--ry", ry + "deg"); w.style.setProperty("--rx", rx + "deg"); w.classList.add("held"); };
-    function bind(doc) {
-      doc.addEventListener("pointerdown", e => { const s = e.target.closest("[data-3d]"); if (s) drag = { s, x: e.clientX, y: e.clientY }; });
-      doc.addEventListener("pointermove", e => { if (!drag) return; turn(drag.s, (e.clientX - drag.x) * .5, -(e.clientY - drag.y) * .3); drag.x = e.clientX; drag.y = e.clientY; });
-      doc.addEventListener("pointerup", () => drag = null); doc.addEventListener("pointercancel", () => drag = null);
-      doc.addEventListener("keydown", e => { const s = e.target.closest && e.target.closest("[data-3d]"); if (!s || !/^Arrow/.test(e.key)) return; e.preventDefault(); turn(s, e.key === "ArrowLeft" ? -10 : e.key === "ArrowRight" ? 10 : 0, e.key === "ArrowUp" ? -5 : e.key === "ArrowDown" ? 5 : 0); });
-    }
-    return { views, after, act, input, bind, preset, simCase, get sim() { return sim; } };
+    return { views, after, act, input, preset, simCase, get sim() { return sim; } };
   }
   return { LEVELS, STEPS, CASES, QUIZ, make };
 });

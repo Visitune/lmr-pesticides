@@ -255,7 +255,7 @@
   /* ---------- Départ ---------- */
   (async () => {
     try { const s = localStorage.getItem("lmr-dossier"); if (s) adopt(JSON.parse(s)); } catch { c = E.blank(); }
-    learn.bind(document); addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== tab && (learn.views[k] || V[k])) go(k); });
+    addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== tab && (learn.views[k] || V[k])) go(k); });
     if (learn.views[location.hash.slice(1)] || V[location.hash.slice(1)]) tab = location.hash.slice(1);
     draw();
     const k = await Updater.store.get("data");
