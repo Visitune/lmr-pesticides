@@ -277,6 +277,8 @@
   /* clair par défaut ; le choix sombre est mémorisé */
   function setTheme(t) { document.documentElement.dataset.theme = t; for (const b of document.querySelectorAll('[data-do="theme"]')) b.textContent = t === "dark" ? "Mode clair" : "Mode sombre"; try { localStorage.setItem("lmr-theme", t); } catch { /* stockage indisponible */ } }
   /* ---------- Listes de recherche ---------- */
+  // le champ garde la main pendant le clic sur une option, même maintenu (pavé tactile)
+  document.addEventListener("mousedown", e => { if (e.target.closest(".opts")) e.preventDefault(); });
   const list = t => document.getElementById("o-" + t.dataset.at);
   function suggest(t) { const l = list(t), r = E.search(t.dataset.combo, t.value); l.innerHTML = r.map((x, k) => `<li role="option" id="${l.id}-${k}" data-opt="${x.id}" data-label="${esc(x.label)}" data-at="${t.dataset.at}" aria-selected="${k === 0}"><span>${esc(x.label)}</span><small>${esc(x.hint)}</small></li>`).join("") || "<li>Aucun résultat</li>"; l.hidden = !t.value.trim(); t.setAttribute("aria-expanded", !l.hidden); t.setAttribute("aria-activedescendant", r.length ? l.id + "-0" : "");
     if (t.dataset.at.startsWith("q.")) { if (t.dataset.at === "q.product") Object.assign(q, { productId: null, productName: t.value }); else Object.assign(q, { residueId: null, name: t.value }); return quickDraw(); }
