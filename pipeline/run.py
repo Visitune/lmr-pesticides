@@ -12,7 +12,7 @@ norm = lambda s: s and f"{float(s.strip('*')):g}" + ("*" if "*" in s else "")
 def core(p):
     """Contenu sans les compteurs qui bougent chaque jour, pour ne pas publier un faux changement."""
     d = load(p); d.pop("updated", None)
-    if isinstance(d.get("fr"), dict): d["fr"].pop("read", None)
+    if isinstance(d.get("fr"), dict): d["fr"].pop("read", None); [x.pop("read", None) for x in d["fr"].get("status", {}).values()]
     return d
 
 def vector(r, pid): return next((k for k, v in r["x"].items() if pid in v), r["d"]).split("|")
@@ -77,12 +77,12 @@ def main():
     stage({"agrinfo.json": py("collect_agrinfo.py", tmp / "agrinfo.json"), "substances.json": py("collect_eu.py", tmp / "substances.json", "as")})
     ag = [pick("agrinfo.json")] if pick("agrinfo.json").exists() else []
     stage({"lmr.json": py("collect_eu.py", tmp / "lmr.json", "mrl", *ag)})
-    stage({"textes.json": py("collect_texts.py", tmp / "textes.json", pick("lmr.json"))})
+    stage({"textes.json": py("collect_texts.py", tmp / "textes.json", pick("lmr.json"), DATA / "textes.json")})
     t = now()
     for n in ("lmr.json", "substances.json", "agrinfo.json", "textes.json"):
         f = man["files"].setdefault(n, {})
         if n in bad: f["error"] = "; ".join(bad[n]); f["errorAt"] = t; continue
-        if f.get("sha256") and (DATA / n).exists() and core(tmp / n) == core(DATA / n): f["checked"] = t; f.pop("error", None); f.pop("errorAt", None); continue
+        if f.get("sha256") and (DATA / n).exists() and f["sha256"] == hashlib.sha256((DATA / n).read_bytes()).hexdigest() and core(tmp / n) == core(DATA / n): f["checked"] = t; f.pop("error", None); f.pop("errorAt", None); continue
         b = (tmp / n).read_bytes(); h = hashlib.sha256(b).hexdigest()
         if h != f.get("sha256"): (DATA / n).write_bytes(b); f.update(sha256=h, bytes=len(b), changed=t)
         f["checked"] = t; f.pop("error", None); f.pop("errorAt", None)
@@ -99,6 +99,10 @@ def main():
     tx = load(DATA / "textes.json")
     for x in tx["eu"]:
         if x["kind"] == "regle" and x["celex"] not in rev["acts"]: alerts.append(f"- **À relire** : [{x['celex']}](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:{x['celex']}) modifie {x['label']}. Après lecture, l'ajouter à `data/reviewed.json`.")
+    for ref, x in tx["fr"].get("status", {}).items():
+        if x["by"] or x["status"] not in (None, "EnVigueur"): alerts.append(f"- **Instruction citée à contrôler** : {ref}, statut {x['status']} {x['by'] or ''}")
+    lost = [c for c, x in tx["clauses"].items() if not x["ok"]]
+    if lost: alerts.append("- **Clause transitoire non lue** : " + ", ".join(lost))
     for x in tx["fr"]["hits"]:
         if x["ref"] not in rev["acts"]: alerts.append(f"- **À relire** : [{x['ref']}]({x['url']}) {x['title']}")
     Path(os.environ.get("ALERTS", tmp / "alerts.md")).write_text("\n".join(alerts), encoding="utf-8")

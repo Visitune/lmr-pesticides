@@ -1,7 +1,8 @@
 """LMR précédentes / en vigueur / à venir. Source : AGRINFO MRL Tracker (COLEAD), extraits réutilisables avec mention de la source :
 https://agrinfo.eu/legal-disclaimer/"""
 import html, json, re, sys
-from datetime import datetime
+from collections import Counter
+from datetime import date, datetime
 from net import get, pmap
 
 URL = "https://agrinfo.eu/pesticide-mrl-tracker/"
@@ -25,13 +26,38 @@ def parse(page):
     upd = re.search(r"Last data update from EU database:\s*([^<]+)", re.sub(r"</?(?:strong|span|b)[^>]*>", "", page))
     return out, int(total.group(1)) if total else 0, txt(upd.group(1)) if upd else ""
 
+def homonyms(page):
+    """Produits à relire un par un : AGRINFO trie par nom, et deux produits de même nom (« Fat », « Kidney ») se masquent en limite de page."""
+    m = re.search(r'id="product-tree-json"[^>]*>(.*?)</script>', page, re.S)
+    if not m: raise RuntimeError("liste des produits AGRINFO introuvable")
+    leaves = []
+    def walk(nodes, depth):
+        for n in nodes:
+            if n.get("children"): walk(n["children"], depth + 1)
+            else: leaves.append((n["label"].split(" - ", 1)[-1].strip().lower(), n["value"], depth))
+    walk(json.loads(m[1]), 0)
+    names = Counter(x[0] for x in leaves)
+    return [v for name, v, depth in leaves if names[name] > 1 or depth == 0]
+
+def window(changes, today, months):
+    """AGRINFO sert ou non, selon le moment, des lignes plus anciennes que la période demandée : on applique la période nous-mêmes."""
+    y, m = divmod(today.year * 12 + today.month - 1 - months, 12)
+    since = f"{y:04d}-{m + 1:02d}-{min(today.day, 28):02d}"
+    return {k: v for k, v in changes.items() if max((c[1] for c in v[1:] if c[1]), default="9999") >= since}
+
 def collect(period="24"):
     q = lambda n: get(f"{URL}?period={period}&page={n}", timeout=60).decode("utf-8")
-    first, total, upd = parse(q(1))
+    page1 = q(1); first, total, upd = parse(page1)
     if not total or not first: raise RuntimeError("structure de page AGRINFO inattendue")
-    pages = -(-total // 10); allv = dict(first)
-    for d, _, _ in pmap(lambda n: parse(q(n)), range(2, pages + 1), 5): allv.update(d)
-    return {"source": URL, "updated": upd, "products": total, "period": period, "changes": dict(sorted(allv.items()))}
+    allv = dict(first); empty = 0
+    for d, _, _ in pmap(lambda n: parse(q(n)), range(2, -(-total // 10) + 1), 6): allv.update(d)
+    for d, t, _ in pmap(lambda v: parse(get(f"{URL}?period={period}&product_categories={v}", timeout=60).decode("utf-8")), homonyms(page1), 6):
+        if t > 1: raise RuntimeError("le filtre par produit d'AGRINFO ne répond plus")
+        allv.update(d); empty += not d  # catégorie comptée par AGRINFO mais sans aucune LMR (poissons, alimentation animale, produits transformés)
+    seen = len({k.split("|")[0] for k in allv})
+    if seen + empty < total: raise RuntimeError(f"{seen + empty} produits lus sur {total}")
+    allv = window(allv, date.today(), int(period))
+    return {"source": URL, "updated": upd, "products": seen, "announced": total, "period": period, "changes": dict(sorted(allv.items()))}
 
 if __name__ == "__main__":
     r = collect(); json.dump(r, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

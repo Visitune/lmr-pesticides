@@ -67,6 +67,7 @@
     const ok = data["reviewed.json"].acts || {}, out = [];
     for (const x of data["textes.json"].eu) if (x.kind === "regle" && !ok[x.celex]) out.push({ id: x.celex, act: x.act, label: `${x.celex} modifie ${x.label}`, title: x.title, url: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:" + x.celex });
     for (const x of data["textes.json"].fr.hits) if (!ok[x.ref]) out.push({ id: x.ref, act: "DGAL", label: x.ref, title: x.title, url: x.url });
+    for (const [ref, x] of Object.entries(data["textes.json"].fr.status || {})) if (x.by || (x.status && x.status !== "EnVigueur")) out.push({ id: ref, act: "DGAL", label: `${ref} : statut « ${x.status} » ${x.by || ""}`, title: "", url: "https://info.agriculture.gouv.fr/boagri/instruction-" + ref.split("/").pop() });
     for (const x of newActs || []) if (!ok[x.celex] && !out.some(o => o.id === x.celex)) out.push({ id: x.celex, act: x.act, label: `${x.celex}, publié après le dernier relevé`, title: "", url: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:" + x.celex });
     return out;
   }
