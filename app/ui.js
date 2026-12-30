@@ -9,7 +9,7 @@
   for (const f of Updater.FILES) files[f] = raw(f.slice(0, -5));
   const load = () => E.init({ lmr: files["lmr.json"], substances: files["substances.json"], textes: files["textes.json"], primo: files["primo.json"] });
   load();
-  const icon = { link: "M10 14 21 3M15 3h6v6M19 14v6H4V5h6", check: "M5 12l5 5L20 7", warn: "M12 3 2 20h20L12 3zM12 10v4M12 17v.01", x: "M6 6l12 12M18 6 6 18",
+  const icon = { link: "M10 14 21 3M15 3h6v6M19 14v6H4V5h6", check: "M5 12l5 5L20 7", warn: "M12 3 2 20h20L12 3zM12 10v4M12 17v.01", x: "M6 6l12 12M18 6 6 18", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
     home: "M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6", book: "M12 5C9 3 5 3 3 4v15c2-1 6-1 9 1 3-2 7-2 9-1V4c-2-1-6-1-9 1zM12 5v15", folder: "M3 6h6l2 3h10v11H3z", play: "M7 4v16l13-8z", quiz: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", law: "M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z", radar: "M12 12l7-7M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5",
     flask: "M9 3h6M10 3v6l-6 11h16L14 9V3M7 15h10", lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", ruler: "M3 17 17 3l4 4L7 21zM7 13l2 2M11 9l2 2M15 5l2 2", scale: "M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z", heart: "M12 21C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 12 19 15 12 21z", send: "M21 3 3 10l7 3 3 8zM10 13l5-5", truck: "M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
     case: "M4 7h16v13H4zM9 7V4h6v3", shield: "M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM8 12l3 3 5-6", chart: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3", list: "M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01", recycle: "M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5", file: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7", plus: "M12 5v14M5 12h14", up: "M12 16V4M7 9l5-5 5 5M4 20h16", down: "M12 4v12M7 11l5 5 5-5M4 20h16", save: "M5 3h12l3 3v15H4V3zM8 3v5h7V3M8 21v-7h8v7" }, I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${icon[n]}"/></svg>`;
@@ -45,10 +45,10 @@
 
   /* ---------- Vues ---------- */
   const fv = x => !x ? "sans valeur" : x.nr ? "aucune LMR requise" : `${E.fmt(x.n)} mg/kg${x.loq ? " (limite de quantification)" : ""}`;
-  function lmrInfo(i) {
+  function lmrInfo(i, day = E.refDay(c)) {
     const l = i.lmr; if (!l) return "";
     const t = i.vtr, sub = t.subs.length ? ` Substance : ${t.approved ? "approuvée dans l'UE" : t.status.includes("Pending") ? "en cours d'évaluation" : "non approuvée dans l'UE"}. ARfD : ${t.arfd ? E.fmt(t.arfd.n) + " mg/kg pc" : t.notNeeded ? "jugée non nécessaire" : "absente"} ; DJA : ${t.adi ? E.fmt(t.adi.n) + " mg/kg pc/jour" : "absente"}.` : "";
-    return `<div class="info${l.val ? "" : " warn"}"><strong>LMR le ${E.frDate(E.refDay(c))} : ${fv(l.val)}</strong>${l.cur ? ` · <a href="${l.actUrl}" target="_blank" rel="noopener noreferrer">${esc(l.cur.reg)}</a>, applicable depuis le ${E.frDate(l.cur.date)}` : ""} · <a href="${l.url}" target="_blank" rel="noopener noreferrer">vérifier sur la base UE</a>
+    return `<div class="info${l.val ? "" : " warn"}"><strong>LMR le ${E.frDate(day)} : ${fv(l.val)}</strong>${l.cur ? ` · <a href="${l.actUrl}" target="_blank" rel="noopener noreferrer">${esc(l.cur.reg)}</a>, applicable depuis le ${E.frDate(l.cur.date)}` : ""} · <a href="${l.url}" target="_blank" rel="noopener noreferrer">vérifier sur la base UE</a>
       ${l.next ? `<br><strong>À venir le ${E.frDate(l.next.date)} : ${fv(l.next.val)}</strong> (<a href="https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:${l.next.celex}" target="_blank" rel="noopener noreferrer">${esc(l.next.reg)}</a>)` : ""}
       ${l.transition ? `<br>Clause transitoire appliquée : « ${esc(l.transition)} »` : ""}${l.exception ? `<br>Exception à la transition : « ${esc(l.exception)} »` : ""}<br>${sub}${i.why ? `<br><strong>${esc(i.why)}</strong>` : ""}</div>`;
   }
@@ -141,6 +141,7 @@
   };
   const SECTIONS = [
     { id: "accueil", t: "Accueil", icon: "home", tabs: [["accueil", "Accueil", "home"]] },
+    { id: "verifier", t: "Vérifier", icon: "search", tabs: [["verifier", "Vérifier une limite", "search"]] },
     { id: "apprendre", t: "Apprendre", icon: "book", tabs: [["comprendre", "Le parcours", "play"], ["simulateur", "Simulateur", "flask"], ["guide", "La réglementation", "law"], ["quiz", "Quiz", "quiz"]] },
     { id: "dossier", t: "Mon dossier", icon: "folder", tabs: [["cas", "Cas", "case"], ["verdict", "Verdict", "scale"], ["risque", "Risque", "heart"], ["dispositions", "Dispositions", "list"], ["devenir", "Devenir et cause", "recycle"], ["revue", "Revue", "shield"], ["dossier", "Dossier", "file"]] },
     { id: "veille", t: "Sources", icon: "radar", tabs: [["sources", "Sources et veille", "radar"]] },
@@ -148,6 +149,34 @@
   const sectionOf = k => SECTIONS.find(s => s.tabs.some(t => t[0] === k)) || SECTIONS[0];
   const learn = Learn.make({ E, Rules, esc, srcs, I, MEASURE, TONE, adoptCase(n) { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ce cas ?")) return; c = n; go("verdict"); toast("Cas ouvert comme dossier : complétez-le"); } });
 
+
+  /* ---------- Vérification rapide : un produit, une substance, un résultat ---------- */
+  let q = { productId: null, productName: "", residueId: null, name: "", value: "", date: "" };
+  function quickCase() {
+    const n = E.blank(), d = q.date || E.today();
+    Object.assign(n, { productId: q.productId, productName: q.productName }); Object.assign(n.dates, { sampling: d, known: E.today(), marketed: d });
+    Object.assign(n.results[0], { residueId: q.residueId, name: q.name, value: q.value }); return n;
+  }
+  function quickOut() {
+    if (!q.productId || !q.residueId) return `<p class="muted">Choisissez le produit et la substance dans les listes proposées : la limite s'affiche aussitôt. Ajoutez le résultat pour savoir si vous la dépassez.</p>`;
+    const n = quickCase(), i = E.evaluate(n).items[0], info = lmrInfo(i, E.refDay(n));
+    let head;
+    if (i.status === "sans_lmr") head = ["ok", "Aucune limite requise", "Cette substance est dispensée de LMR."];
+    else if (i.limit === null || i.limit === undefined) head = ["warn", "Limite à vérifier", i.why || "La base officielle ne donne pas de valeur pour ce couple."];
+    else if (i.x === null) head = ["", `Limite : ${E.fmt(i.limit)} mg/kg`, "Saisissez le résultat du laboratoire pour le comparer."];
+    else if (i.x <= i.limit + 1e-12) head = ["ok", "Dans les clous", `${E.fmt(i.x)} mg/kg ne dépasse pas la limite de ${E.fmt(i.limit)} mg/kg.${i.status === "suivre" ? " La substance n'est pas approuvée dans l'UE : cherchez l'origine." : ""}`];
+    else if (i.status === "surveiller") head = ["warn", "Au-dessus, mais dans l'incertitude", `${E.fmt(i.x)} mg/kg dépasse la limite de ${E.fmt(i.limit)} mg/kg, mais plus après déduction de l'incertitude (${E.fmt(i.low)}). Lot à bloquer et risque à évaluer.`];
+    else head = ["bad", "Hors des clous", `${E.fmt(i.x)} mg/kg dépasse la limite de ${E.fmt(i.limit)} mg/kg, soit ${E.fmt(i.x / i.limit, 3)} fois.`];
+    const arfd = i.x > i.limit && i.acute && i.acute.pct !== null ? `<p>Exposition aiguë estimée : <strong>${E.fmt(i.acute.pct, 3)} %</strong> de ${i.acute.basis === "ARfD" ? "l'ARfD" : "la DJA"}${i.acute.pct > 100 ? " : risque à retenir." : "."}</p>` : "";
+    return `<div class="verdict ${head[0]}"><div class="big">${head[1]}</div><p>${esc(head[2])}</p>${arfd}</div>${info}${srcs(i.src)}<div class="row"><button class="btn main" data-do="quickopen">Ouvrir un dossier avec ces données</button></div>`;
+  }
+  const quickDraw = () => { const z = $("#q-out"); if (z) z.innerHTML = quickOut(); };
+  V.verifier = () => `<section class="sec">${H("Vérifier une limite", "Exemple : des dattes ou des haricots, une substance, votre résultat.")}<div class="grid">
+    <div class="span">${combo("Produit", "product", "q.product", q.productName)}</div><div class="span">${combo("Substance", "residue", "q.residue", q.name)}</div>
+    <div><label for="q-value">Résultat (mg/kg), facultatif</label><input id="q-value" data-q="value" inputmode="decimal" autocomplete="off" value="${esc(q.value)}"></div>
+    <div><label for="q-date">Date du lot ou du prélèvement</label><input id="q-date" data-q="date" type="date" value="${esc(q.date || E.today())}"></div></div>
+    <p class="hint">Produit brut, population générale. Pour un produit transformé, un aliment pour bébé ou un import, ouvrez un dossier.</p></section>
+    <section class="sec" id="q-out" aria-live="polite">${quickOut()}</section>`;
 
   /* ---------- Textes ---------- */
   function texts() {
@@ -182,8 +211,8 @@
     const f = keep && document.activeElement && (document.activeElement.dataset.p || document.activeElement.id), byId = f && !document.activeElement.dataset.p;
     const S = sectionOf(tab), work = S.id === "dossier";
     document.body.dataset.section = S.id; document.body.dataset.tab = tab;
-    $("#tabs").innerHTML = SECTIONS.map(s => s.id === "accueil" || s.id === "veille" ? s.tabs.map(navItem).join("") : `<p class="grp">${s.id === "apprendre" ? "Apprendre" : "Traiter mon cas"}</p>${s.tabs.map(navItem).join("")}`).join("");
-    $("#bottom").innerHTML = SECTIONS.map(s => `<button data-tab="${s.tabs[0][0]}"${s === S ? ' aria-current="page"' : ""}>${I(s.icon)}<span>${s.t}</span></button>`).join("");
+    $("#tabs").innerHTML = SECTIONS.map(s => ["accueil", "verifier", "veille"].includes(s.id) ? s.tabs.map(navItem).join("") : `<p class="grp">${s.id === "apprendre" ? "Apprendre" : "Traiter mon cas"}</p>${s.tabs.map(navItem).join("")}`).join("");
+    $("#bottom").innerHTML = SECTIONS.map(s => `<button data-tab="${s.tabs[0][0]}"${s === S ? ' aria-current="page"' : ""}>${I(s.icon)}<span>${s.id === "dossier" ? "Dossier" : s.t}</span></button>`).join("");
     $("#subnav").innerHTML = S.tabs.length > 1 ? S.tabs.map(navItem).join("") : "";
     $("#title").textContent = S.tabs.length > 1 ? `${S.t} · ${S.tabs.find(t => t[0] === tab)[1]}` : S.t;
     $("#tools").hidden = !work;
@@ -237,17 +266,19 @@
     print() { $("#report").innerHTML = report(); print(); }, erase() { if (confirm("Effacer ce dossier du navigateur ?")) { c = E.blank(); go("cas"); } },
     async copy(b) { const t = document.getElementById("t" + b.dataset.k); try { await navigator.clipboard.writeText(t.textContent); toast("Texte copié"); } catch { getSelection().selectAllChildren(t); toast("Texte sélectionné : Ctrl + C pour copier"); } },
     check() { check(true); }, feeds,
+    quickopen() { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ces données ?")) return; c = quickCase(); go("cas"); toast("Dossier créé : complétez-le"); },
   };
   document.addEventListener("click", e => { const o = e.target.closest("[data-opt]"); if (o) return choose(o); const l = e.target.closest("[data-learn]"); if (l) return learn.act(l, () => draw());
     const b = e.target.closest("[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
   const REDRAW = /^(state|sector|audience|origin|context|role|organic|productId|unit|dates|results|where|mass|risk|fate|actions|siblings|counter|cause|clients|supplier|lab|author)/;
-  document.addEventListener("input", e => { const t = e.target; if (t.dataset.sim) return learn.input(t); if (t.dataset.combo) return suggest(t); if (t.dataset.p && t.type !== "checkbox") { set(t.dataset.p, t.value); persist(); } });
+  document.addEventListener("input", e => { const t = e.target; if (t.dataset.sim) return learn.input(t); if (t.dataset.combo) return suggest(t); if (t.dataset.q) { q[t.dataset.q] = t.value; return quickDraw(); } if (t.dataset.p && t.type !== "checkbox") { set(t.dataset.p, t.value); persist(); } });
   document.addEventListener("change", e => { const t = e.target; if (t.id === "file") { const f = t.files[0]; if (f) f.text().then(x => { adopt(JSON.parse(x)); go("cas"); toast("Dossier ouvert"); }).catch(() => toast("Ce fichier n'est pas un dossier valide")); t.value = ""; return; } if (!t.dataset.p) return; set(t.dataset.p, t.type === "checkbox" ? t.checked : t.value); if (REDRAW.test(t.dataset.p)) setTimeout(() => draw(true)); });
   /* ---------- Listes de recherche ---------- */
   const list = t => document.getElementById("o-" + t.dataset.at);
   function suggest(t) { const l = list(t), r = E.search(t.dataset.combo, t.value); l.innerHTML = r.map((x, k) => `<li role="option" id="${l.id}-${k}" data-opt="${x.id}" data-label="${esc(x.label)}" data-at="${t.dataset.at}" aria-selected="${k === 0}"><span>${esc(x.label)}</span><small>${esc(x.hint)}</small></li>`).join("") || "<li>Aucun résultat</li>"; l.hidden = !t.value.trim(); t.setAttribute("aria-expanded", !l.hidden); t.setAttribute("aria-activedescendant", r.length ? l.id + "-0" : "");
+    if (t.dataset.at.startsWith("q.")) { if (t.dataset.at === "q.product") Object.assign(q, { productId: null, productName: t.value }); else Object.assign(q, { residueId: null, name: t.value }); return quickDraw(); }
     if (t.dataset.at === "product") { c.productId = null; c.productName = t.value; } else { const o = get(t.dataset.at); o.residueId = null; o.name = t.value; } persist(); }
-  function choose(o) { if (o.dataset.at === "product") { c.productId = Number(o.dataset.opt); c.productName = o.dataset.label; } else { const r = get(o.dataset.at); r.residueId = o.dataset.opt; r.name = o.dataset.label; } const id = "c-" + o.dataset.at; draw(); const n = document.getElementById(id); if (n) n.focus(); }
+  function choose(o) { if (o.dataset.at === "q.product") Object.assign(q, { productId: Number(o.dataset.opt), productName: o.dataset.label }); else if (o.dataset.at === "q.residue") Object.assign(q, { residueId: o.dataset.opt, name: o.dataset.label }); else if (o.dataset.at === "product") { c.productId = Number(o.dataset.opt); c.productName = o.dataset.label; } else { const r = get(o.dataset.at); r.residueId = o.dataset.opt; r.name = o.dataset.label; } const id = "c-" + o.dataset.at; draw(); const n = document.getElementById(id); if (n) n.focus(); }
   document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset || !t.dataset.combo) return; const l = list(t); if (l.hidden) return; const L = [...l.querySelectorAll("[data-opt]")], k = L.findIndex(x => x.getAttribute("aria-selected") === "true");
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!L.length) return; const n = (k + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length; L.forEach((x, i) => x.setAttribute("aria-selected", i === n)); L[n].scrollIntoView({ block: "nearest" }); t.setAttribute("aria-activedescendant", L[n].id); } else if (e.key === "Enter" && L[k]) { e.preventDefault(); choose(L[k]); } else if (e.key === "Escape") l.hidden = true; });
   document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.combo) { const l = list(e.target); setTimeout(() => { if (l && l.isConnected && !l.hidden) { l.hidden = true; draw(true); } }, 200); } });

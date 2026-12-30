@@ -16,13 +16,19 @@ async function page(w, h, dark, name) {
   const shot = async (t, full) => { const m = full ? await J("return document.documentElement.scrollHeight") : h; const r = await S("Page.captureScreenshot", { format: "png", captureBeyondViewport: !!full, clip: { x: 0, y: 0, width: w, height: Math.min(m, 2600), scale: 1 } }); writeFileSync(path.join(shots, `${name}-${t}.png`), Buffer.from(r.data, "base64")); };
   return { J, shot, S, close: () => send("Target.closeTarget", { targetId }) };
 }
-const tabs = ["accueil", "comprendre", "simulateur", "quiz", "cas", "verdict", "risque", "dispositions", "devenir", "revue", "dossier", "guide", "sources"];
+const tabs = ["accueil", "verifier", "comprendre", "simulateur", "quiz", "cas", "verdict", "risque", "dispositions", "devenir", "revue", "dossier", "guide", "sources"];
 async function tour(w, h, dark, name) {
   const p = await page(w, h, dark, name);
   console.log(name, "bandeau :", await p.J("return document.querySelector('#banner').innerText.replace(/\\s+/g,' ').slice(0,260)"));
   check(await p.J("return document.body.dataset.tab==='accueil'&&document.querySelectorAll('.path').length===2"), name + " accueil : deux parcours");
   check(await p.J("const v=e=>getComputedStyle(document.querySelector(e)).display!=='none';return innerWidth>=1000?v('#side')&&!v('#bottom'):!v('#side')&&v('#bottom')"), name + " menu adapté à l'écran");
   if (w >= 1000) check(await p.J("return document.querySelector('.hero').getBoundingClientRect().width >= (document.documentElement.clientWidth-264)*.9"), name + " le contenu occupe la largeur");
+  await p.J("LMRApp.go('verifier')");
+  const pick = (id, txt) => p.J(`const i=document.getElementById('${id}');i.focus();i.value=${JSON.stringify(txt)};i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await new Promise(r=>setTimeout(r,250))`);
+  const val = x => p.J(`const i=document.getElementById('q-value');i.value='${x}';i.dispatchEvent(new Event('input',{bubbles:true}));return (document.querySelector('#q-out .verdict .big')||{}).textContent||''`);
+  for (const produit of ["dattes", "haricots"]) { await pick("c-q.product", produit); await pick("c-q.residue", "chlorpyrifos");
+    const [vide, bas, haut] = [await val(""), await val("0,005"), await val("0,05")]; check(vide.startsWith("Limite") && bas === "Dans les clous" && haut === "Hors des clous", `${name} vérification rapide ${produit} : ${vide} / ${bas} / ${haut}`); }
+  await p.shot("verifier-rempli", true);
   await p.J("LMRApp.go('simulateur')");
   const cases = await p.J("const o=[];for(const b of [...document.querySelectorAll('.case')].map(b=>b.dataset.id)){document.querySelector('.case[data-id='+b+']').click();const s=LMRApp.learn.sim,c=LMRApp.learn.simCase(s),v=Engine.evaluate(c),i=v.items[0];o.push([b,s.r.label.slice(0,20),s.p.label.slice(0,20),i.limit,i.x,v.status,v.measure,v.danger,document.querySelectorAll('.lvl').length])}return o");
   if (name === "bureau") cases.forEach(c => console.log("   cas", c.join(" | ")));

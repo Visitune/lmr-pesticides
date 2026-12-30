@@ -111,7 +111,7 @@
     const views = {
       accueil(c) {
         const busy = c.productId || c.lot;
-        return `<section class="hero"><p class="eyebrow">Résidus de pesticides · Union européenne et France</p><h2 class="display">Un résultat dépasse la limite. Que devez-vous faire ?</h2><p class="lead">Apprenez sur des cas réels, puis traitez le vôtre. Chaque réponse renvoie au texte officiel.</p></section>
+        return `<section class="hero"><p class="eyebrow">Résidus de pesticides · Union européenne et France</p><h2 class="display">Un résultat dépasse la limite. Que devez-vous faire ?</h2><p class="lead">Apprenez sur des cas réels, puis traitez le vôtre. Chaque réponse renvoie au texte officiel.</p><button class="btn check" data-tab="verifier">${I("search")} Vérifier une limite : produit, substance, résultat</button></section>
         <div class="paths">
           <article class="path learn"><span class="path-ic">${I("book")}</span><h3>Comprendre et s'entraîner</h3><p>Le parcours d'un dépassement, un simulateur, des cas à tester et un quiz.</p><div class="row"><button class="btn main" data-tab="simulateur">Tester un cas</button><button class="btn" data-tab="comprendre">Voir le parcours</button></div></article>
           <article class="path work"><span class="path-ic">${I("folder")}</span><h3>Traiter un dépassement</h3><p>Verdict, risque, dispositions datées, revue critique et dossier à imprimer.</p><div class="row"><button class="btn main" data-tab="cas">${busy ? "Reprendre mon dossier" : "Commencer mon dossier"}</button><button class="btn" data-do="example">Voir un exemple rempli</button></div></article>
