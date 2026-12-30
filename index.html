@@ -548,7 +548,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14.5px;col
       }));
       out.manifest = use;
     }
-    try {
+    /* Le serveur de l'UE n'accepte cette requête que depuis le fichier local ; en ligne, le relevé quotidien fait foi. */
+    if (cur.direct === false) out.skipped = true;
+    else try {
       const known = new Set((out.data["textes.json"].eu || []).map(x => x.celex)), since = (cur.since || out.manifest.run || "").slice(0, 4) + "-01-01";
       const q = `PREFIX cdm: <http://publications.europa.eu/ontology/cdm#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT DISTINCT ?a ?c ?d WHERE { VALUES ?a { ${ACTS.map(a => `"${a}"^^xsd:string`).join(" ")} } ?b cdm:resource_legal_id_celex ?a . ?w cdm:resource_legal_amends_resource_legal ?b ; cdm:resource_legal_id_celex ?c ; cdm:work_date_document ?d . FILTER(?d >= "${since}"^^xsd:date) }`;
       const r = json(await grab(f, "https://publications.europa.eu/webapi/rdf/sparql?format=application%2Fsparql-results%2Bjson&query=" + encodeURIComponent(q), 25000));
@@ -750,13 +752,13 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14.5px;col
   function banner() {
     const b = $("#banner"), u = upd, d = `LMR vérifiées le <strong>${E.frDate(u.lmrDate)}</strong>, textes vérifiés le <strong>${E.frDate(u.txtDate)}</strong>.`;
     const head = u.level === "bad" ? "Données trop anciennes : vérifiez chaque LMR sur la base officielle." : !u.online ? "Mise à jour impossible : l'application utilise sa dernière copie." : u.feedErrors.length || u.errors.some(e => /copie/.test(e)) ? "Une source n'a pas pu être mise à jour." : pend.length ? "De nouveaux textes sont à relire." : "Réglementation à jour.";
-    const notes = [...u.changed.map(f => ({ "lmr.json": "LMR actualisées", "substances.json": "DJA et ARfD actualisées", "agrinfo.json": "Suivi AGRINFO actualisé", "textes.json": "Veille des textes actualisée", "reviewed.json": "Relecture des textes actualisée", "primo.json": "Consommations actualisées" }[f])), ...(u.impact || []), ...u.errors, ...u.feedErrors, ...(u.direct ? [] : ["Vérification directe à l'Office des publications non faite"])];
+    const notes = [...u.changed.map(f => ({ "lmr.json": "LMR actualisées", "substances.json": "DJA et ARfD actualisées", "agrinfo.json": "Suivi AGRINFO actualisé", "textes.json": "Veille des textes actualisée", "reviewed.json": "Relecture des textes actualisée", "primo.json": "Consommations actualisées" }[f])), ...(u.impact || []), ...u.errors, ...u.feedErrors, ...(u.skipped ? ["Version en ligne : les nouveaux textes viennent du relevé quotidien. Le fichier téléchargé interroge en plus l'Office des publications de l'UE à chaque ouverture."] : [])];
     b.className = pend.length && u.level === "ok" ? "warn" : u.level;
     b.innerHTML = `<div class="wrap">${I(b.className === "ok" ? "check" : "warn")}<div class="txt"><strong>${head}</strong> ${d}${notes.length ? `<details><summary>Détail (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}</div><button class="btn sm" data-tab="sources">Sources et veille</button></div>`;
   }
   async function check(manual) {
     const before = snapshot();
-    upd = await Updater.check({ manifest, files }, (u, o) => fetch(u, o));
+    upd = await Updater.check({ manifest, files, direct: location.protocol === "file:" }, (u, o) => fetch(u, o));
     if (upd.changed.length) { files = upd.data; load(); Updater.store.set("data", { manifest: upd.manifest, files }); }
     manifest = upd.manifest; pend = Updater.pending(files, upd.newActs);
     const after = snapshot(); upd.impact = Object.keys(after).filter(k => before[k] && before[k].v !== after[k].v).map(k => `Effet sur ce dossier : ${after[k].n}, LMR ${before[k].v} → ${after[k].v} mg/kg`);
