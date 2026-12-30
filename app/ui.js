@@ -151,11 +151,12 @@
 
 
   /* ---------- Vérification rapide : un produit, une substance, un résultat ---------- */
-  let q = { productId: null, productName: "", residueId: null, name: "", value: "", date: "" };
+  let q = { productId: null, productName: "", residueId: null, name: "", value: "", date: "", processed: false, pf: "", pfSource: "" };
   function quickCase() {
     const n = E.blank(), d = q.date || E.today();
     Object.assign(n, { productId: q.productId, productName: q.productName }); Object.assign(n.dates, { sampling: d, known: E.today(), marketed: d });
-    Object.assign(n.results[0], { residueId: q.residueId, name: q.name, value: q.value }); return n;
+    if (q.processed) n.state = "transforme";
+    Object.assign(n.results[0], { residueId: q.residueId, name: q.name, value: q.value, pf: q.processed ? q.pf : "", pfSource: q.processed ? q.pfSource : "" }); return n;
   }
   function quickOut() {
     if (!q.productId || !q.residueId) return `<p class="muted">Choisissez le produit et la substance dans les listes proposées : la limite s'affiche aussitôt. Ajoutez le résultat pour savoir si vous la dépassez.</p>`;
@@ -163,19 +164,22 @@
     let head;
     if (i.status === "sans_lmr") head = ["ok", "Aucune limite requise", "Cette substance est dispensée de LMR."];
     else if (i.limit === null || i.limit === undefined) head = ["warn", "Limite à vérifier", i.why || "La base officielle ne donne pas de valeur pour ce couple."];
+    else if (i.noPf) head = ["warn", "Facteur de transformation nécessaire", `Le produit brut « ${E.clean(i.product.name)} » a une limite de ${E.fmt(i.limit)} mg/kg. Elle ne s'applique pas telle quelle à « ${q.productName} » : saisissez le facteur de transformation pour conclure.`];
     else if (i.x === null) head = ["", `Limite : ${E.fmt(i.limit)} mg/kg`, "Saisissez le résultat du laboratoire pour le comparer."];
     else if (i.x <= i.limit + 1e-12) head = ["ok", "Dans les clous", `${E.fmt(i.x)} mg/kg ne dépasse pas la limite de ${E.fmt(i.limit)} mg/kg.${i.status === "suivre" ? " La substance n'est pas approuvée dans l'UE : cherchez l'origine." : ""}`];
     else if (i.status === "surveiller") head = ["warn", "Au-dessus, mais dans l'incertitude", `${E.fmt(i.x)} mg/kg dépasse la limite de ${E.fmt(i.limit)} mg/kg, mais plus après déduction de l'incertitude (${E.fmt(i.low)}). Lot à bloquer et risque à évaluer.`];
     else head = ["bad", "Hors des clous", `${E.fmt(i.x)} mg/kg dépasse la limite de ${E.fmt(i.limit)} mg/kg, soit ${E.fmt(i.x / i.limit, 3)} fois.`];
     const arfd = i.x > i.limit && i.acute && i.acute.pct !== null ? `<p>Exposition aiguë estimée : <strong>${E.fmt(i.acute.pct, 3)} %</strong> de ${i.acute.basis === "ARfD" ? "l'ARfD" : "la DJA"}${i.acute.pct > 100 ? " : risque à retenir." : "."}</p>` : "";
-    return `<div class="verdict ${head[0]}"><div class="big">${head[1]}</div><p>${esc(head[2])}</p>${arfd}</div>${info}${srcs(i.src)}<div class="row"><button class="btn main" data-do="quickopen">Ouvrir un dossier avec ces données</button></div>`;
+    const pf = q.processed && i.pf ? `<p>Limite du produit transformé : limite du produit brut × ${E.fmt(i.pf)}. Source du facteur : ${esc(q.pfSource || "à préciser")}.</p>` : "";
+    return `<div class="verdict ${head[0]}"><div class="big">${head[1]}</div><p>${esc(head[2])}</p>${pf}${i.noPf ? "" : arfd}</div>${info}${srcs(i.src)}<div class="row"><button class="btn main" data-do="quickopen">Ouvrir un dossier avec ces données</button></div>`;
   }
   const quickDraw = () => { const z = $("#q-out"); if (z) z.innerHTML = quickOut(); };
   V.verifier = () => `<section class="sec">${H("Vérifier une limite", "Exemple : des dattes ou des haricots, une substance, votre résultat.")}<div class="grid">
     <div class="span">${combo("Produit", "product", "q.product", q.productName)}</div><div class="span">${combo("Substance", "residue", "q.residue", q.name)}</div>
+    <div class="span" id="q-pf"${q.processed ? "" : " hidden"}><div class="grid"><div><label for="q-pfv">Facteur de transformation</label><input id="q-pfv" data-q="pf" inputmode="decimal" autocomplete="off" value="${esc(q.pf)}"><span class="hint">Supérieur à 1 si le résidu se concentre.</span></div><div><label for="q-pfs">Source du facteur</label><input id="q-pfs" data-q="pfSource" autocomplete="off" value="${esc(q.pfSource)}"><span class="hint"><a href="https://zenodo.org/records/1488653" target="_blank" rel="noopener noreferrer">Base européenne des facteurs de transformation</a></span></div></div></div>
     <div><label for="q-value">Résultat (mg/kg), facultatif</label><input id="q-value" data-q="value" inputmode="decimal" autocomplete="off" value="${esc(q.value)}"></div>
     <div><label for="q-date">Date du lot ou du prélèvement</label><input id="q-date" data-q="date" type="date" value="${esc(q.date || E.today())}"></div></div>
-    <p class="hint">Produit brut, population générale. Pour un produit transformé, un aliment pour bébé ou un import, ouvrez un dossier.</p></section>
+    <p class="hint">Population générale. Pour un aliment pour bébé ou un import, ouvrez un dossier.</p></section>
     <section class="sec" id="q-out" aria-live="polite">${quickOut()}</section>`;
 
   /* ---------- Textes ---------- */
@@ -280,10 +284,10 @@
   // le champ garde la main pendant le clic sur une option, même maintenu (pavé tactile)
   document.addEventListener("mousedown", e => { if (e.target.closest(".opts")) e.preventDefault(); });
   const list = t => document.getElementById("o-" + t.dataset.at);
-  function suggest(t) { const l = list(t), r = E.search(t.dataset.combo, t.value); l.innerHTML = r.map((x, k) => `<li role="option" id="${l.id}-${k}" data-opt="${x.id}" data-label="${esc(x.label)}" data-at="${t.dataset.at}" aria-selected="${k === 0}"><span>${esc(x.label)}</span><small>${esc(x.hint)}</small></li>`).join("") || "<li>Aucun résultat</li>"; l.hidden = !t.value.trim(); t.setAttribute("aria-expanded", !l.hidden); t.setAttribute("aria-activedescendant", r.length ? l.id + "-0" : "");
-    if (t.dataset.at.startsWith("q.")) { if (t.dataset.at === "q.product") Object.assign(q, { productId: null, productName: t.value }); else Object.assign(q, { residueId: null, name: t.value }); return quickDraw(); }
+  function suggest(t) { const l = list(t), r = E.search(t.dataset.combo, t.value); l.innerHTML = r.map((x, k) => `<li role="option" id="${l.id}-${k}" data-opt="${x.id}"${x.processed ? ' data-proc="1"' : ""} data-label="${esc(x.label)}" data-at="${t.dataset.at}" aria-selected="${k === 0}"><span>${esc(x.label)}</span><small>${esc(x.hint)}</small></li>`).join("") || "<li>Aucun résultat</li>"; l.hidden = !t.value.trim(); t.setAttribute("aria-expanded", !l.hidden); t.setAttribute("aria-activedescendant", r.length ? l.id + "-0" : "");
+    if (t.dataset.at.startsWith("q.")) { if (t.dataset.at === "q.product") Object.assign(q, { productId: null, productName: t.value, processed: false }); else Object.assign(q, { residueId: null, name: t.value }); return quickDraw(); }
     if (t.dataset.at === "product") { c.productId = null; c.productName = t.value; } else { const o = get(t.dataset.at); o.residueId = null; o.name = t.value; } persist(); }
-  function choose(o) { if (o.dataset.at === "q.product") Object.assign(q, { productId: Number(o.dataset.opt), productName: o.dataset.label }); else if (o.dataset.at === "q.residue") Object.assign(q, { residueId: o.dataset.opt, name: o.dataset.label }); else if (o.dataset.at === "product") { c.productId = Number(o.dataset.opt); c.productName = o.dataset.label; } else { const r = get(o.dataset.at); r.residueId = o.dataset.opt; r.name = o.dataset.label; } const id = "c-" + o.dataset.at; draw(); const n = document.getElementById(id); if (n) n.focus(); }
+  function choose(o) { if (o.dataset.at === "q.product") Object.assign(q, { productId: Number(o.dataset.opt), productName: o.dataset.label, processed: !!o.dataset.proc, pf: "", pfSource: "" }); else if (o.dataset.at === "q.residue") Object.assign(q, { residueId: o.dataset.opt, name: o.dataset.label }); else if (o.dataset.at === "product") { c.productId = Number(o.dataset.opt); c.productName = o.dataset.label; if (o.dataset.proc) c.state = "transforme"; } else { const r = get(o.dataset.at); r.residueId = o.dataset.opt; r.name = o.dataset.label; } const id = "c-" + o.dataset.at; draw(); const n = document.getElementById(id); if (n) n.focus(); }
   document.addEventListener("keydown", e => { const t = e.target; if (!t.dataset || !t.dataset.combo) return; const l = list(t); if (l.hidden) return; const L = [...l.querySelectorAll("[data-opt]")], k = L.findIndex(x => x.getAttribute("aria-selected") === "true");
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!L.length) return; const n = (k + (e.key === "ArrowDown" ? 1 : -1) + L.length) % L.length; L.forEach((x, i) => x.setAttribute("aria-selected", i === n)); L[n].scrollIntoView({ block: "nearest" }); t.setAttribute("aria-activedescendant", L[n].id); } else if (e.key === "Enter" && L[k]) { e.preventDefault(); choose(L[k]); } else if (e.key === "Escape") l.hidden = true; });
   document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.combo) { const l = list(e.target); setTimeout(() => { if (l && l.isConnected && !l.hidden) { l.hidden = true; draw(true); } }, 200); } });

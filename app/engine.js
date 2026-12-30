@@ -249,13 +249,16 @@
   }
 
   /* ---------- Recherche ---------- */
+  /* produits transformés courants et leur produit brut de l'annexe I ; aucun facteur n'est présumé */
+  const PROCESSED = [["Huile d'olive", "0402010"], ["Huile de colza", "0401060"], ["Huile de tournesol", "0401050"], ["Huile de soja", "0401070"], ["Huile d'arachide", "0401020"], ["Huile de sésame", "0401040"], ["Huile de maïs", "0500030"], ["Huile de lin", "0401010"], ["Huile de palme", "0402030"], ["Huile de coco", "0120050"], ["Vin", "0151020"], ["Jus de raisin", "0151020"], ["Raisins secs", "0151010"], ["Jus de pomme", "0130010"], ["Jus d'orange", "0110020"], ["Farine de blé", "0500090"], ["Concentré ou purée de tomate", "0231010"]];
   function search(kind, q, limit = 40) {
     const t = norm(q).split(" ").filter(Boolean), out = [];
     if (!t.length) return out;
     const rank = (label, extra) => { const a = norm(label), all = a + " " + norm(extra); if (!t.every(w => all.includes(w))) return -1; return a.startsWith(t[0]) ? 0 : new RegExp("(^|[^a-z])" + t[0].replace(/[^a-z0-9]/g, ".")).test(a) ? 1 : 2; };
     if (kind === "product") for (const p of P.values()) { const label = clean(p.name), s = rank(label, [p.en, p.sci, p.syn, p.code].join(" ")); if (s >= 0) out.push([s + (p.group ? .5 : 0), label.length, p.id, label, p.code + (p.group ? " · groupe" : "")]); }
     else for (const [id, r] of Object.entries(R)) { const label = clean(r.n), s = rank(label, (r.e || "") + " " + (db.byRes[id] || []).map(x => x.n).join(" ")); const last = r.v[r.v.length - 1]; if (s >= 0) out.push([s, label.length, id, label, last && String(last[5]) !== id && R[last[5]] ? "ancienne définition" : (vtr(id).status[0] ? { Approved: "approuvée UE", "Not approved": "non approuvée UE", Pending: "en évaluation" }[vtr(id).status[0]] : "")]); }
-    return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, limit).map(x => ({ id: x[2], label: x[3], hint: x[4] }));
+    if (kind === "product") for (const [label, code] of PROCESSED) { const s = rank(label, ""), p = s >= 0 && [...P.values()].find(z => z.code === code); if (p) out.push([s + .25, label.length, p.id, label, "transformé · " + clean(p.name), true]); }
+    return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, limit).map(x => ({ id: x[2], label: x[3], hint: x[4], processed: !!x[5] }));
   }
   const blank = () => ({ schema: 1, ref: "", company: "", siret: "", role: "transformateur", context: "autocontrole", sector: "vegetal", state: "brut", audience: "general", organic: false, origin: "FR", country: "", productId: null, productName: "", lot: "", ddm: "", unit: "kg",
     dates: { sampling: "", known: "", marketed: "", blocked: "", notified: "", recalled: "" }, lab: { name: "", iso: "", report: "", scope: "", sampling: "" },

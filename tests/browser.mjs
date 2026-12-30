@@ -28,6 +28,11 @@ async function tour(w, h, dark, name) {
   const type = async t => { for (const ch of t) { await p.S("Input.dispatchKeyEvent", { type: "keyDown", text: ch, key: ch }); await p.S("Input.dispatchKeyEvent", { type: "keyUp", key: ch }); await wait(20); } await wait(250); };
   await p.J("LMRApp.go('verifier')"); await click('[id="c-q.product"]'); await type("datt"); await click('[id="o-q.product-0"]', 400); await click('[id="c-q.residue"]'); await type("chlorpy"); await click('[id="o-q.residue-0"]', 400); await click("#q-value"); await type("0,05");
   check(await p.J("return (document.querySelector('#q-out .verdict .big')||{}).textContent==='Hors des clous'&&document.activeElement.id==='q-value'"), name + " vérification saisie à la souris et au clavier");
+  await p.J("LMRApp.go('verifier')"); await click('[id="c-q.product"]'); await p.J("const i=document.getElementById('c-q.product');i.value=''"); await type("huile d'oli");
+  check(await p.J("return document.querySelector('[id=\\'o-q.product\\']').textContent.includes('Huile d')"), name + " l'huile est proposée");
+  await click('[id="o-q.product-0"]'); await click("#q-pfv"); await p.J("document.getElementById('q-value').value=''"); await click("#q-value"); await type("0,05");
+  check(await p.J("return document.querySelector('#q-out .verdict .big').textContent==='Facteur de transformation nécessaire'"), name + " huile : pas de conclusion sans facteur");
+  await click("#q-pfv"); await type("5"); check(await p.J("return /clous|incertitude/.test(document.querySelector('#q-out .verdict .big').textContent)"), name + " huile : verdict avec facteur");
   await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas')"); await click("#f-company"); await type("Essai");
   check(await p.J("return LMRApp.c.company==='Essai'&&document.activeElement.id==='f-company'"), name + " dossier saisissable");
   await click('input[data-p="where.stock"]'); check(await p.J("return LMRApp.c.where.stock===true"), name + " case à cocher au clic");
