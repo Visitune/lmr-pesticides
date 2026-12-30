@@ -181,20 +181,13 @@
   "32009R1107": "Règl. 1107/2009 (produits phytopharmaceutiques)"
  },
  "fr": {
-  "read": 72,
+  "read": 71,
   "hits": [
    {
     "ref": "DGAL/SDEIGIR/2026-778",
     "url": "https://info.agriculture.gouv.fr/boagri/instruction-2026-778",
     "date": "2026-12-15",
     "title": "Dispositif PSPC - Dispositions spécifiques relatives à la mise en œuvre du plan de surveillance des résidus de pesticides dans les denrées alimentaires d'origine animale - Année 2027",
-    "hit": true
-   },
-   {
-    "ref": "DGAL/SDEIGIR/2026-780",
-    "url": "https://info.agriculture.gouv.fr/boagri/instruction-2026-780",
-    "date": "2026-12-15",
-    "title": "Dispositif PSPC - Plans de surveillance et de contrôle des résidus de pesticides dans les denrées alimentaires d’origine végétale, le miel et l’alimentation infantile - Année 2027",
     "hit": true
    }
   ]
