@@ -4,27 +4,25 @@
    "sha256": "4bb3d694093d1cdc3f858406818ef1483466537056633f706dca612450f3c974",
    "bytes": 1119388,
    "changed": "2026-12-30T11:36:51Z",
-   "checked": "2026-12-30T12:42:10Z",
-   "error": "seulement 624 définitions de résidus; plus de 3 % des résidus ont disparu",
-   "errorAt": "2026-12-30T12:46:35Z"
+   "checked": "2026-12-30T12:53:34Z"
   },
   "substances.json": {
    "sha256": "b4daeadd20130355a052892658b9f8d2d6ae4a339cd0643db872198f7b9af74d",
    "bytes": 171265,
    "changed": "2026-12-30T11:36:51Z",
-   "checked": "2026-12-30T12:46:35Z"
+   "checked": "2026-12-30T12:53:34Z"
   },
   "agrinfo.json": {
    "sha256": "582c18e9373cae098137c1e5d5ba280c78b8c25c8bb9ef4e64cf8581b3c16ee0",
    "bytes": 396856,
    "changed": "2026-12-30T12:42:10Z",
-   "checked": "2026-12-30T12:46:35Z"
+   "checked": "2026-12-30T12:53:34Z"
   },
   "textes.json": {
    "sha256": "4b0564d9499b641eda44c4008ed2dbf7616c1d9a0b71944951a7d96237757330",
    "bytes": 23245,
    "changed": "2026-12-30T12:35:25Z",
-   "checked": "2026-12-30T12:46:35Z"
+   "checked": "2026-12-30T12:53:34Z"
   },
   "primo.json": {
    "sha256": "0fb4ec22acc0548c0f1c36fac19d1b0d09d78e9bc7ccfcbfbe73e6c521cf2f32",
@@ -79,6 +77,6 @@
    ]
   ]
  },
- "run": "2026-12-30T12:46:35Z",
+ "run": "2026-12-30T12:53:34Z",
  "schema": 1
 }

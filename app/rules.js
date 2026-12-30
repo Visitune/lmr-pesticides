@@ -39,13 +39,16 @@
     { id: "plan", phase: 4, when: hold, t: "Renforcer le plan de contrôle", d: "Fréquence, substances recherchées et limites de quantification adaptées. Libération après analyse sur les prochains lots de ce fournisseur.", who: qa, h: 720, proof: "Plan de contrôle révisé, analyses des lots suivants", src: ["178-17", "ifs-510"] },
     { id: "efficacite", phase: 4, when: act, t: "Vérifier l'efficacité et clôturer", d: "Critère mesurable et date. Clôture après bilan matière bouclé, preuves reçues et actions vérifiées.", who: dir, h: 2160, proof: "Compte rendu de clôture signé", src: ["ifs-510", "brc"] },
   ];
+  /* fondement de chaque disposition : texte, doctrine de l'administration, ou bonne pratique */
+  const LVL = { bloquer: "loi", freres: "loi", echantillon: "loi", rapport: "pratique", lmrverif: "pratique", facteur: "admin", trace: "loi", risque: "admin", contre: "pratique", surv: "admin", suivre: "admin", retrait: "loi", clients: "loi", rappel: "loi", rappelconso: "loi", etat: "loi", notifier: "loi", ue: "admin", fournisseur: "pratique", certif: "pratique", bio: "loi", feed: "loi", animal: "pratique", infantile: "loi", import: "pratique", arrete: "loi", eto: "pratique", biocide: "pratique", devenir: "pratique", preuve: "pratique", cause: "pratique", plan: "pratique", efficacite: "pratique" };
+  D.forEach(d => d.lvl = LVL[d.id]);
   const PHASES = { 1: "Maîtriser", 2: "Évaluer", 3: "Informer et retirer", 4: "Solder et corriger" };
   function list(c, v, E) {
     const know = c.dates.known || E.today();
     return D.filter(d => d.when(c, v)).map(d => {
       const f = x => typeof x === "function" ? x(c, v) : x, j = f(d.j), h = f(d.h);
       const due = j ? E.addWorkingDays(know, j) : new Date(Date.parse(know + "T00:00:00Z") + Math.max(0, Math.floor(h / 24)) * 864e5).toISOString().slice(0, 10);
-      return { id: d.id, phase: d.phase, t: f(d.t), d: f(d.d), who: d.who, proof: d.proof, src: d.src, due, delay: j ? `${j} jour${j > 1 ? "s" : ""} ouvré${j > 1 ? "s" : ""}` : h < 24 ? `${h} h` : h === 24 ? "24 h" : `${h / 24} jours`, legal: d.id === "notifier" || d.id === "rappelconso" };
+      return { id: d.id, lvl: d.lvl, phase: d.phase, t: f(d.t), d: f(d.d), who: d.who, proof: d.proof, src: d.src, due, delay: j ? `${j} jour${j > 1 ? "s" : ""} ouvré${j > 1 ? "s" : ""}` : h < 24 ? `${h} h` : h === 24 ? "24 h" : `${h / 24} jours`, legal: d.id === "notifier" || d.id === "rappelconso" };
     });
   }
   const FATES = {

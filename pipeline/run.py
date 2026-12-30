@@ -76,7 +76,7 @@ def main():
                 if e and not (os.environ.get("FORCE") == "1"): bad[n] = e
     stage({"agrinfo.json": py("collect_agrinfo.py", tmp / "agrinfo.json"), "substances.json": py("collect_eu.py", tmp / "substances.json", "as")})
     ag = [pick("agrinfo.json")] if pick("agrinfo.json").exists() else []
-    stage({"lmr.json": py("collect_eu.py", tmp / "lmr.json", "mrl", *ag)})
+    stage({"lmr.json": py("collect_eu.py", tmp / "lmr.json", "mrl", DATA / "lmr.json", *ag)})
     stage({"textes.json": py("collect_texts.py", tmp / "textes.json", pick("lmr.json"), DATA / "textes.json")})
     t = now()
     for n in ("lmr.json", "substances.json", "agrinfo.json", "textes.json"):

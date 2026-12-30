@@ -2,24 +2,32 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Dépassement de LMR pesticides : verdict, risque, dispositions et revue du dossier, avec les sources officielles.">
+<meta name="description" content="Dépassement de LMR pesticides : comprendre, s'entraîner, puis traiter son cas, avec les sources officielles.">
 <link rel="icon" href="data:,">
 <title>Dépassement de LMR pesticides : dispositions UE et France</title>
 <style>/*STYLE*/</style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
-<h1>Dépassement de LMR pesticides : décider, prouver, vérifier</h1>
-<p>Saisissez votre cas. L'application trouve la LMR à la bonne date, évalue le risque, établit les dispositions avec leurs sources, puis conteste le dossier.</p>
-<div class="hero-row"><button class="btn main" data-do="new">Nouveau dossier</button><button class="btn" data-do="open">Ouvrir un dossier</button><button class="btn" data-do="save">Enregistrer</button><button class="btn" data-do="example">Charger un exemple</button><button class="btn" data-do="page">Télécharger l'application</button></div>
-<input type="file" id="file" accept=".json,application/json" hidden aria-label="Fichier de dossier">
-</div></header>
-<div id="banner" role="status"><div class="wrap"><div class="txt">Vérification des mises à jour…</div></div></div>
-<nav aria-label="Étapes"><div class="wrap" id="tabs"></div></nav>
-<div class="wrap"><div id="sum" aria-live="polite"></div><main id="main"></main>
-<footer>Aide à la décision : elle ne remplace ni l'avis de la DD(ETS)PP, ni celui d'un toxicologue, ni un conseil juridique. Vos saisies restent dans ce navigateur. LMR et toxicologie : Commission européenne. Suivi des changements : AGRINFO. Consommations : EFSA PRIMo 3.1 (CC BY 4.0).</footer></div>
+<a class="skip" href="#main">Aller au contenu</a>
+<aside id="side">
+  <button class="brand" data-tab="accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 8 5 13 12 15 7-2 12-7 12-15V7z" fill="currentColor" opacity=".22"/><path d="M16 2 4 7v8c0 8 5 13 12 15 7-2 12-7 12-15V7zM10 16l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>LMR Pesticides</b><small>Décider, prouver, vérifier</small></span></button>
+  <nav id="tabs" aria-label="Menu principal"></nav>
+  <div class="side-foot"><div id="fresh"></div><button class="link" data-do="page">Télécharger l'application</button></div>
+</aside>
+<div id="shell">
+  <header id="top">
+    <h1 id="title">Accueil</h1>
+    <div id="tools" hidden><button class="btn sm" data-do="new">Nouveau</button><button class="btn sm" data-do="open">Ouvrir</button><button class="btn sm" data-do="save">Enregistrer</button><button class="btn sm" data-do="example">Exemple</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden aria-label="Fichier de dossier">
+  </header>
+  <nav id="subnav" aria-label="Rubriques"></nav>
+  <div id="banner" role="status"><div class="wrap"><div class="txt">Vérification des mises à jour…</div></div></div>
+  <div class="page"><div id="sum" aria-live="polite"></div><main id="main"></main>
+  <footer>Aide à la décision : elle ne remplace ni l'avis de la DD(ETS)PP, ni celui d'un toxicologue, ni un conseil juridique. Vos saisies restent dans ce navigateur. LMR et toxicologie : Commission européenne. Suivi des changements : AGRINFO. Consommations : EFSA PRIMo 3.1 (CC BY 4.0).</footer></div>
+</div>
+<nav id="bottom" aria-label="Sections"></nav>
 <div id="report"></div><div id="toast" role="status" hidden></div>
 <!--DATA-->
 <script>/*SCRIPT*/</script>

@@ -3,7 +3,7 @@ import json, pathlib, sys, unittest
 from datetime import date
 from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "pipeline"))
-import collect_agrinfo as ag, collect_texts as tx
+import collect_agrinfo as ag, collect_texts as tx, collect_eu as eu
 
 def page(ids, total, tree=True):
     rows = "".join(f'<tbody class="pesticide-group"><tr><td>S</td></tr><tr><td>1</td><td>2</td><td>3</td></tr><a href="?pest_res_id_list=7&product_id_list={i}"></a></tbody>' for i in ids)
@@ -25,6 +25,18 @@ class Agrinfo(unittest.TestCase):
         with self.assertRaises(RuntimeError): self.run_(lambda v: page([1, 2], 2))
     def test_liste_absente_echoue(self):
         with mock.patch.object(ag, "get", lambda url, **k: page([1], 2, False)), self.assertRaises(RuntimeError): ag.collect()
+
+class Lmr(unittest.TestCase):
+    def test_reponse_vide_redemandee(self):
+        plein = {"payload": {"headers": [{"regulation_number": "Reg. (EC) No 149/2008", "applicability_code": "CUR", "ANNEX_NAME": "II", "pest_res_id": 5, "pest_res_name": "X"}], "banner": [], "main": [{"product_id": 1, "data": {"mrls": [".01*"], "meta": [""], "footnotes": [None]}}]}}
+        vus = []
+        def get_json(url, **k):
+            if "products" in url: return [{"id": 1, "productId": 1, "productCode": "0100000", "productName1": "P", "productName2": "", "parent": None, "synonyms": "No synonyms"}]
+            if "searchPr" in url: return {"payload": []}
+            vus.append(url)
+            return {"payload": {"headers": [], "banner": [], "main": []}} if len(vus) == 1 else plein
+        with mock.patch.object(eu, "get_json", get_json), mock.patch.object(eu.time, "sleep"): r = eu.collect_mrls({5: "X"})
+        self.assertEqual((list(r["residues"]), r["dead"], len(vus)), (['5'], {}, 2))
 
 class Fenetre(unittest.TestCase):
     def test_periode_appliquee(self):

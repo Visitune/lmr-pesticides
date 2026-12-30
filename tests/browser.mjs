@@ -16,13 +16,23 @@ async function page(w, h, dark, name) {
   const shot = async (t, full) => { const m = full ? await J("return document.documentElement.scrollHeight") : h; const r = await S("Page.captureScreenshot", { format: "png", captureBeyondViewport: !!full, clip: { x: 0, y: 0, width: w, height: Math.min(m, 2600), scale: 1 } }); writeFileSync(path.join(shots, `${name}-${t}.png`), Buffer.from(r.data, "base64")); };
   return { J, shot, S, close: () => send("Target.closeTarget", { targetId }) };
 }
-const tabs = ["cas", "verdict", "risque", "dispositions", "devenir", "revue", "dossier", "guide", "sources"];
+const tabs = ["accueil", "comprendre", "simulateur", "quiz", "cas", "verdict", "risque", "dispositions", "devenir", "revue", "dossier", "guide", "sources"];
 async function tour(w, h, dark, name) {
   const p = await page(w, h, dark, name);
   console.log(name, "bandeau :", await p.J("return document.querySelector('#banner').innerText.replace(/\\s+/g,' ').slice(0,260)"));
+  check(await p.J("return document.body.dataset.tab==='accueil'&&document.querySelectorAll('.path').length===2"), name + " accueil : deux parcours");
+  check(await p.J("const v=e=>getComputedStyle(document.querySelector(e)).display!=='none';return innerWidth>=1000?v('#side')&&!v('#bottom'):!v('#side')&&v('#bottom')"), name + " menu adapté à l'écran");
+  await p.J("LMRApp.go('simulateur')");
+  const cases = await p.J("const o=[];for(const b of [...document.querySelectorAll('.case')].map(b=>b.dataset.id)){document.querySelector('.case[data-id='+b+']').click();const s=LMRApp.learn.sim,c=LMRApp.learn.simCase(s),v=Engine.evaluate(c),i=v.items[0];o.push([b,s.r.label.slice(0,20),s.p.label.slice(0,20),i.limit,i.x,v.status,v.measure,v.danger,document.querySelectorAll('.lvl').length])}return o");
+  if (name === "bureau") cases.forEach(c => console.log("   cas", c.join(" | ")));
+  check(cases.length === 8 && cases.every(c => c[3] > 0 && c[5] !== "indetermine" && c[8] > 0), name + " simulateur : les 8 cas donnent un verdict et des actions");
+  check(await p.J("document.querySelector('.case[data-id=tomate]').click();const r=document.getElementById('sim-slide'),set=x=>{r.value=x;r.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#sim-out .verdict .big').textContent};const a=set(5),b=set(100);return a.startsWith('Conforme')&&b.startsWith('Non conforme')"), name + " curseur : le verdict suit le résultat");
+  await p.J("LMRApp.go('quiz');for(let i=0;i<10;i++){document.querySelector('[data-learn=answer]').click();document.querySelector('[data-learn=next]').click()}"); check(await p.J("return !!document.querySelector('.big-score')"), name + " quiz terminé avec un score");
+  await p.J("LMRApp.go('comprendre');document.querySelector('[data-learn=step][data-n=\\'4\\']').click()"); check(await p.J("return document.querySelector('.card3d h3').textContent.startsWith('5.')"), name + " parcours : changement d'étape");
+  await p.J("LMRApp.go('accueil');await new Promise(r=>setTimeout(r,700))"); await p.shot("accueil-ecran");
   await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas')"); check(await p.J("return LMRApp.v.status==='indetermine'"), name + " dossier vide sans conclusion"); await p.shot("vide");
   await p.J("document.querySelector('[data-do=example]').click()"); check(await p.J("return LMRApp.v.status==='non_conforme'&&LMRApp.v.measure==='rappel'"), name + " exemple : non conforme et rappel");
-  for (const t of tabs) { await p.J(`LMRApp.go('${t}')`); const o = await p.J("return document.documentElement.scrollWidth-innerWidth"); check(o <= 0, `${name} ${t} : pas de débordement (${o})`); await p.shot(t, true); }
+  for (const t of tabs) { await p.J(`LMRApp.go('${t}');await new Promise(r=>setTimeout(r,650))`); const o = await p.J("return document.documentElement.scrollWidth-innerWidth"); check(o <= 0, `${name} ${t} : pas de débordement (${o})`); await p.shot(t, true); }
   if (name === "bureau") {
     await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas');const i=document.getElementById('c-product');i.focus();i.value='pomme';i.dispatchEvent(new Event('input',{bubbles:true}));");
     await p.shot("liste"); await p.J("document.getElementById('c-product').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");

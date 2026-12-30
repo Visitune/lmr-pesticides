@@ -1,5 +1,5 @@
 """LMR, base légale, substances actives et valeurs toxicologiques : base officielle « EU Pesticides Database »."""
-import collections, html, json, os, re, sys
+import collections, html, json, os, re, sys, time
 from datetime import datetime
 from net import EU, get_json, pmap
 
@@ -68,7 +68,12 @@ def collect_mrls(extra=()):
         if f: json.dump(d, open(f, "w", encoding="utf-8"))
         return p, d
     def fetch(p):
-        return get_json(f"{EU}/pr/get_full_details_single_or_multiple_pr?lg_code=FR&pest_res_id_list={p['pest_res_id']}", timeout=60)["payload"]
+        # sous charge, la base répond parfois 200 avec un contenu vide : on redemande avant de conclure à une disparition
+        for n in range(4):
+            d = get_json(f"{EU}/pr/get_full_details_single_or_multiple_pr?lg_code=FR&pest_res_id_list={p['pest_res_id']}", timeout=60)["payload"]
+            if any(isinstance(h, dict) for h in d["headers"]): break
+            time.sleep(2 * (n + 1))
+        return d
     for p, d in pmap(one, lst, 8):
         rid = p["pest_res_id"]; H = d["headers"]; banner = [clean(b) for b in d["banner"]]
         ok = [i for i, h in enumerate(H) if isinstance(h, dict)]
@@ -129,8 +134,11 @@ def collect_substances():
 if __name__ == "__main__":
     out = sys.argv[1]
     if sys.argv[2] == "mrl":
-        ag = json.load(open(sys.argv[3], encoding="utf-8"))["changes"] if len(sys.argv) > 3 else {}
-        r = collect_mrls({int(k.split("|")[1]): v[0] for k, v in ag.items()})
+        try: old = json.load(open(sys.argv[3], encoding="utf-8"))["residues"]
+        except (IndexError, OSError, ValueError): old = {}
+        ag = json.load(open(sys.argv[4], encoding="utf-8"))["changes"] if len(sys.argv) > 4 else {}
+        # les définitions déjà publiées sont toujours redemandées, même si la liste officielle les oublie un jour
+        r = collect_mrls({**{int(i): x["e"] for i, x in old.items()}, **{int(k.split("|")[1]): v[0] for k, v in ag.items()}})
     else: r = collect_substances()
     json.dump(r, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(sys.argv[2], "ok", len(r))
+    print(sys.argv[2], "ok", len(r.get("residues", r)), *(["définitions,", len(r["dead"]), "sans historique"] if "dead" in r else []))

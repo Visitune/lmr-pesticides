@@ -5,11 +5,14 @@
   const E = Engine, $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const raw = n => JSON.parse(document.getElementById("d-" + n).textContent);
   const SRC = Object.fromEntries(raw("sources").map(s => [s.id, s]));
-  let files = {}, manifest = raw("manifest"), upd = null, pend = [], tab = "cas", c = E.blank(), v, disp, rev;
+  let files = {}, manifest = raw("manifest"), upd = null, pend = [], tab = "accueil", c = E.blank(), v, disp, rev;
   for (const f of Updater.FILES) files[f] = raw(f.slice(0, -5));
   const load = () => E.init({ lmr: files["lmr.json"], substances: files["substances.json"], textes: files["textes.json"], primo: files["primo.json"] });
   load();
-  const icon = { link: "M10 14 21 3M15 3h6v6M19 14v6H4V5h6", check: "M5 12l5 5L20 7", warn: "M12 3 2 20h20L12 3zM12 10v4M12 17v.01", x: "M6 6l12 12M18 6 6 18" }, I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${icon[n]}"/></svg>`;
+  const icon = { link: "M10 14 21 3M15 3h6v6M19 14v6H4V5h6", check: "M5 12l5 5L20 7", warn: "M12 3 2 20h20L12 3zM12 10v4M12 17v.01", x: "M6 6l12 12M18 6 6 18",
+    home: "M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6", book: "M12 5C9 3 5 3 3 4v15c2-1 6-1 9 1 3-2 7-2 9-1V4c-2-1-6-1-9 1zM12 5v15", folder: "M3 6h6l2 3h10v11H3z", play: "M7 4v16l13-8z", quiz: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", law: "M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z", radar: "M12 12l7-7M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5",
+    flask: "M9 3h6M10 3v6l-6 11h16L14 9V3M7 15h10", lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", ruler: "M3 17 17 3l4 4L7 21zM7 13l2 2M11 9l2 2M15 5l2 2", scale: "M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z", heart: "M12 21C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 12 19 15 12 21z", send: "M21 3 3 10l7 3 3 8zM10 13l5-5", truck: "M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+    case: "M4 7h16v13H4zM9 7V4h6v3", shield: "M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM8 12l3 3 5-6", chart: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3", list: "M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01", recycle: "M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5", file: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7", plus: "M12 5v14M5 12h14", up: "M12 16V4M7 9l5-5 5 5M4 20h16", down: "M12 4v12M7 11l5 5 5-5M4 20h16", save: "M5 3h12l3 3v15H4V3zM8 3v5h7V3M8 21v-7h8v7" }, I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${icon[n]}"/></svg>`;
   const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], c), set = (p, x) => { const k = p.split("."), l = k.pop(); let o = c; for (const a of k) o = o[a] = o[a] || {}; o[l] = x; };
   const TONE = { conforme: "ok", sans_lmr: "ok", suivre: "warn", indetermine: "warn", surveiller: "warn", non_satisfaisant: "bad", non_conforme: "bad" };
   const DANGER = { aucun: ["ok", "Sans objet"], ecarte: ["warn", "Écarté par écrit"], presume: ["bad", "Dangereux par défaut"], avere: ["bad", "Dangereux"] };
@@ -93,7 +96,7 @@
     dispositions() {
       return `<section class="sec">${H(`${disp.length} dispositions pour ce cas`, "Datez chaque action et notez la preuve. Une disposition écartée doit être motivée.")}<div class="grid">${F("Lot bloqué le", "dates.blocked", { type: "date" })}${F("Autorité informée le", "dates.notified", { type: "date" })}${F("Rappel lancé le", "dates.recalled", { type: "date" })}</div></section>
       ${Object.entries(Rules.PHASES).map(([ph, name]) => { const L = disp.filter(d => d.phase == ph); return L.length ? `<section class="sec"><h2>${name}</h2>${L.map(d => { const a = c.actions[d.id] || {}, late = !a.date && !a.na && d.due < E.today(); return `<div class="disp"><div class="disp-h"><h4>${esc(d.t)}</h4><span class="pill ${a.date ? "ok" : a.na ? "" : late ? "bad" : "warn"}">${a.date ? "Fait" : a.na ? "Non applicable" : late ? "En retard" : "À faire"}</span></div><p>${esc(d.d)}</p>
-      <div class="meta"><span>${esc(d.who)}</span><span>${d.legal ? "Délai légal ou officiel" : "Délai conseillé"} : ${d.delay}, soit le ${E.frDate(d.due)}</span><span>Preuve : ${esc(d.proof)}</span></div>
+      <div class="meta"><span class="tag ${d.lvl}">${Learn.LEVELS[d.lvl][0]}</span><span>${esc(d.who)}</span><span>${d.legal ? "Délai légal ou officiel" : "Délai conseillé"} : ${d.delay}, soit le ${E.frDate(d.due)}</span><span>Preuve : ${esc(d.proof)}</span></div>
       <div class="trk"><input type="date" aria-label="Date de réalisation : ${esc(d.t)}" data-p="actions.${d.id}.date" value="${esc(a.date || "")}"><input aria-label="${a.na ? "Motif" : "Preuve"} : ${esc(d.t)}" placeholder="${a.na ? "Motif obligatoire" : "Référence de la preuve"}" data-p="actions.${d.id}.${a.na ? "why" : "proof"}" value="${esc((a.na ? a.why : a.proof) || "")}"><label class="chk"><input type="checkbox" data-p="actions.${d.id}.na"${a.na ? " checked" : ""}>Non applicable</label></div>${srcs(d.src)}</div>`; }).join("")}</section>` : ""; }).join("")}
       <section class="sec">${H("Éléments attendus", "Ils alimentent les textes à envoyer.")}<div class="grid">${F("Fournisseur", "supplier")}${F("Lots frères examinés ?", "siblings.checked", { opts: YN })}${F("Contre-analyse", "counter.result", { opts: [["", "Aucune ou en cours"], ["favorable", "Favorable"], ["defavorable", "Défavorable"]] })}${F("Lots frères : liste et décisions", "siblings.detail", { area: true, span: true })}${F("Clients livrés : noms, quantités, dates, pays", "clients", { area: true, span: true })}${F("Contre-analyse : protocole et explication des écarts", "counter.asked", { area: true, span: true })}</div>${next("devenir", "Solder le lot")}</section>`;
     },
@@ -136,7 +139,15 @@
       <section class="sec">${H("Sources citées", "Les extraits entre guillemets sont recopiés mot pour mot. Les autres textes sont des résumés.")}${groups.map(g => `<h3>${g}</h3>${Object.values(SRC).filter(s => s.group === g).map(s => `<details><summary>${esc(s.t)}, ${esc(s.ref)}</summary>${s.para ? `<p>${esc(s.q)}</p>` : `<blockquote>« ${esc(s.q)} »</blockquote>`}<p class="small"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Ouvrir la source ${I("link")}</a> · lu le ${E.frDate(s.checked)}${s.since ? ` · applicable le ${E.frDate(s.since)}` : ""}${s.mode === "confirmer" ? " · extrait lu dans une copie du code ; à confirmer sur Légifrance" : s.mode === "prive" ? " · référentiel privé, texte complet chez son propriétaire" : ""}${flagged(s.id) ? ' · <span class="pill warn">à relire</span>' : ""}</p></details>`).join("")}`).join("")}</section>`;
     },
   };
-  const TABS = [["cas", "Cas"], ["verdict", "Verdict"], ["risque", "Risque"], ["dispositions", "Dispositions"], ["devenir", "Devenir et cause"], ["revue", "Revue"], ["dossier", "Dossier"], ["guide", "Guide"], ["sources", "Sources et veille"]];
+  const SECTIONS = [
+    { id: "accueil", t: "Accueil", icon: "home", tabs: [["accueil", "Accueil", "home"]] },
+    { id: "apprendre", t: "Apprendre", icon: "book", tabs: [["comprendre", "Le parcours", "play"], ["simulateur", "Simulateur", "flask"], ["guide", "La réglementation", "law"], ["quiz", "Quiz", "quiz"]] },
+    { id: "dossier", t: "Mon dossier", icon: "folder", tabs: [["cas", "Cas", "case"], ["verdict", "Verdict", "scale"], ["risque", "Risque", "heart"], ["dispositions", "Dispositions", "list"], ["devenir", "Devenir et cause", "recycle"], ["revue", "Revue", "shield"], ["dossier", "Dossier", "file"]] },
+    { id: "veille", t: "Sources", icon: "radar", tabs: [["sources", "Sources et veille", "radar"]] },
+  ];
+  const sectionOf = k => SECTIONS.find(s => s.tabs.some(t => t[0] === k)) || SECTIONS[0];
+  const learn = Learn.make({ E, Rules, esc, srcs, I, MEASURE, TONE, adoptCase(n) { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ce cas ?")) return; c = n; go("verdict"); toast("Cas ouvert comme dossier : complétez-le"); } });
+
 
   /* ---------- Textes ---------- */
   function texts() {
@@ -165,20 +176,29 @@
   }
 
   /* ---------- Affichage ---------- */
+  const navItem = ([k, t, ic]) => `<button data-tab="${k}"${tab === k ? ' aria-current="page"' : ""}>${I(ic)}<span>${t}</span>${k === "revue" && rev.blocking && (c.productId || c.lot) ? `<span class="pill bad">${rev.blocking}</span>` : ""}</button>`;
   function draw(keep) {
     compute(); persist();
     const f = keep && document.activeElement && (document.activeElement.dataset.p || document.activeElement.id), byId = f && !document.activeElement.dataset.p;
-    $("#tabs").innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}"${tab === k ? ' aria-current="page"' : ""}>${t}${k === "revue" && rev.blocking ? ` <span class="pill bad">${rev.blocking}</span>` : ""}</button>`).join("");
-    $("#sum").innerHTML = c.productId || c.lot ? `<span><b>${esc(c.productName || "Produit")}</b> ${esc(c.lot)}</span><span>Verdict <span class="pill ${TONE[v.status]}">${E.LABEL[v.status]}</span></span><span>Risque <span class="pill ${DANGER[v.danger][0]}">${DANGER[v.danger][1]}</span></span><span>Mesure <b>${MEASURE[v.measure]}</b></span>${v.deadline ? `<span>Autorité avant le <b>${E.frDate(v.deadline)}</b></span>` : ""}` : "";
-    $("#main").innerHTML = V[tab]();
+    const S = sectionOf(tab), work = S.id === "dossier";
+    document.body.dataset.section = S.id; document.body.dataset.tab = tab;
+    $("#tabs").innerHTML = SECTIONS.map(s => s.id === "accueil" || s.id === "veille" ? s.tabs.map(navItem).join("") : `<p class="grp">${s.id === "apprendre" ? "Apprendre" : "Traiter mon cas"}</p>${s.tabs.map(navItem).join("")}`).join("");
+    $("#bottom").innerHTML = SECTIONS.map(s => `<button data-tab="${s.tabs[0][0]}"${s === S ? ' aria-current="page"' : ""}>${I(s.icon)}<span>${s.t}</span></button>`).join("");
+    $("#subnav").innerHTML = S.tabs.length > 1 ? S.tabs.map(navItem).join("") : "";
+    $("#title").textContent = S.tabs.length > 1 ? `${S.t} · ${S.tabs.find(t => t[0] === tab)[1]}` : S.t;
+    $("#tools").hidden = !work;
+    $("#sum").innerHTML = work && (c.productId || c.lot) ? `<span><b>${esc(c.productName || "Produit")}</b> ${esc(c.lot)}</span><span>Verdict <span class="pill ${TONE[v.status]}">${E.LABEL[v.status]}</span></span><span>Risque <span class="pill ${DANGER[v.danger][0]}">${DANGER[v.danger][1]}</span></span><span>Mesure <b>${MEASURE[v.measure]}</b></span>${v.deadline ? `<span>Autorité avant le <b>${E.frDate(v.deadline)}</b></span>` : ""}` : "";
+    $("#main").innerHTML = learn.views[tab] ? learn.views[tab](c) : V[tab]();
+    learn.after(tab);
     if (f) { const e = byId ? document.getElementById(f) : document.querySelector(`#main [data-p="${CSS.escape(f)}"]`); if (e) e.focus({ preventScroll: true }); }
   }
-  const go = k => { tab = k; draw(); const n = $("nav"); if (scrollY > n.offsetTop) scrollTo(0, n.offsetTop); const b = document.querySelector("nav [aria-current]"); if (b) b.scrollIntoView({ block: "nearest", inline: "center" }); };
+  const go = k => { if (!learn.views[k] && !V[k]) k = "accueil"; const moved = k !== tab; tab = k; draw(); if (moved) { scrollTo(0, 0); if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k); } const b = document.querySelector("#subnav [aria-current]"); if (b) b.scrollIntoView({ block: "nearest", inline: "center" }); };
   function banner() {
     const b = $("#banner"), u = upd, d = `LMR vérifiées le <strong>${E.frDate(u.lmrDate)}</strong>, textes vérifiés le <strong>${E.frDate(u.txtDate)}</strong>.`;
     const head = u.level === "bad" ? "Données trop anciennes : vérifiez chaque LMR sur la base officielle." : !u.online ? "Mise à jour impossible : l'application utilise sa dernière copie." : u.feedErrors.length || u.errors.some(e => /copie/.test(e)) ? "Une source n'a pas pu être mise à jour." : pend.length ? "De nouveaux textes sont à relire." : "Réglementation à jour.";
     const notes = [...u.changed.map(f => ({ "lmr.json": "LMR actualisées", "substances.json": "DJA et ARfD actualisées", "agrinfo.json": "Suivi AGRINFO actualisé", "textes.json": "Veille des textes actualisée", "reviewed.json": "Relecture des textes actualisée", "primo.json": "Consommations actualisées" }[f])), ...(u.impact || []), ...u.errors, ...u.feedErrors, ...(u.skipped ? ["Version en ligne : les nouveaux textes viennent du relevé quotidien. Le fichier téléchargé interroge en plus l'Office des publications de l'UE à chaque ouverture."] : [])];
     b.className = pend.length && u.level === "ok" ? "warn" : u.level;
+    $("#fresh").innerHTML = `<button data-tab="sources" class="fresh ${b.className}">${I(b.className === "ok" ? "check" : "warn")}<span>${b.className === "ok" ? "À jour" : "À vérifier"} · LMR du ${E.frDate(u.lmrDate)}</span></button>`;
     b.innerHTML = `<div class="wrap">${I(b.className === "ok" ? "check" : "warn")}<div class="txt"><strong>${head}</strong> ${d}${notes.length ? `<details><summary>Détail (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}</div><button class="btn sm" data-tab="sources">Sources et veille</button></div>`;
   }
   async function check(manual) {
@@ -218,9 +238,10 @@
     async copy(b) { const t = document.getElementById("t" + b.dataset.k); try { await navigator.clipboard.writeText(t.textContent); toast("Texte copié"); } catch { getSelection().selectAllChildren(t); toast("Texte sélectionné : Ctrl + C pour copier"); } },
     check() { check(true); }, feeds,
   };
-  document.addEventListener("click", e => { const o = e.target.closest("[data-opt]"); if (o) return choose(o); const b = e.target.closest("[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
+  document.addEventListener("click", e => { const o = e.target.closest("[data-opt]"); if (o) return choose(o); const l = e.target.closest("[data-learn]"); if (l) return learn.act(l, () => draw());
+    const b = e.target.closest("[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
   const REDRAW = /^(state|sector|audience|origin|context|role|organic|productId|unit|dates|results|where|mass|risk|fate|actions|siblings|counter|cause|clients|supplier|lab|author)/;
-  document.addEventListener("input", e => { const t = e.target; if (t.dataset.combo) return suggest(t); if (t.dataset.p && t.type !== "checkbox") { set(t.dataset.p, t.value); persist(); } });
+  document.addEventListener("input", e => { const t = e.target; if (t.dataset.sim) return learn.input(t); if (t.dataset.combo) return suggest(t); if (t.dataset.p && t.type !== "checkbox") { set(t.dataset.p, t.value); persist(); } });
   document.addEventListener("change", e => { const t = e.target; if (t.id === "file") { const f = t.files[0]; if (f) f.text().then(x => { adopt(JSON.parse(x)); go("cas"); toast("Dossier ouvert"); }).catch(() => toast("Ce fichier n'est pas un dossier valide")); t.value = ""; return; } if (!t.dataset.p) return; set(t.dataset.p, t.type === "checkbox" ? t.checked : t.value); if (REDRAW.test(t.dataset.p)) setTimeout(() => draw(true)); });
   /* ---------- Listes de recherche ---------- */
   const list = t => document.getElementById("o-" + t.dataset.at);
@@ -234,10 +255,12 @@
   /* ---------- Départ ---------- */
   (async () => {
     try { const s = localStorage.getItem("lmr-dossier"); if (s) adopt(JSON.parse(s)); } catch { c = E.blank(); }
+    learn.bind(document); addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== tab && (learn.views[k] || V[k])) go(k); });
+    if (learn.views[location.hash.slice(1)] || V[location.hash.slice(1)]) tab = location.hash.slice(1);
     draw();
     const k = await Updater.store.get("data");
     if (k && k.manifest && Date.parse(k.manifest.run) > Date.parse(manifest.run) && Updater.FILES.every(f => k.files[f])) { manifest = k.manifest; files = k.files; load(); }
     await check(false);
   })().catch(e => { $("#banner").className = "bad"; $("#banner .txt").textContent = "La vérification a échoué : " + e.message; });
-  window.LMRApp = { get c() { return c; }, get v() { return v; }, get rev() { return rev; }, get disp() { return disp; }, get upd() { return upd; }, adopt, go, texts, report };
+  window.LMRApp = { learn, get c() { return c; }, get v() { return v; }, get rev() { return rev; }, get disp() { return disp; }, get upd() { return upd; }, adopt, go, texts, report };
 })();
