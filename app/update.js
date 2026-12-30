@@ -47,7 +47,9 @@
       }));
       out.manifest = use;
     }
-    try {
+    /* Le serveur de l'UE n'accepte cette requête que depuis le fichier local ; en ligne, le relevé quotidien fait foi. */
+    if (cur.direct === false) out.skipped = true;
+    else try {
       const known = new Set((out.data["textes.json"].eu || []).map(x => x.celex)), since = (cur.since || out.manifest.run || "").slice(0, 4) + "-01-01";
       const q = `PREFIX cdm: <http://publications.europa.eu/ontology/cdm#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT DISTINCT ?a ?c ?d WHERE { VALUES ?a { ${ACTS.map(a => `"${a}"^^xsd:string`).join(" ")} } ?b cdm:resource_legal_id_celex ?a . ?w cdm:resource_legal_amends_resource_legal ?b ; cdm:resource_legal_id_celex ?c ; cdm:work_date_document ?d . FILTER(?d >= "${since}"^^xsd:date) }`;
       const r = json(await grab(f, "https://publications.europa.eu/webapi/rdf/sparql?format=application%2Fsparql-results%2Bjson&query=" + encodeURIComponent(q), 25000));

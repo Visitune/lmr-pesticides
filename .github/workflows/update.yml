@@ -35,7 +35,7 @@ jobs:
         run: |
           touch "$ALERTS"
           [ "$STATE" = success ] || echo "- **La tâche a échoué** : $RUN" >> "$ALERTS"
-          [ -s "$ALERTS" ] || exit 0
+          [ -s "$ALERTS" ] || { echo "Rien à signaler"; exit 0; }
           T="Veille LMR : action nécessaire"
           N=$(gh issue list --state open --search "in:title \"$T\"" --json number --jq '.[0].number // empty')
           if [ -n "$N" ]; then gh issue edit "$N" --body-file "$ALERTS"; else gh issue create --title "$T" --body-file "$ALERTS"; fi

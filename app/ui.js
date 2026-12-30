@@ -176,13 +176,13 @@
   function banner() {
     const b = $("#banner"), u = upd, d = `LMR vérifiées le <strong>${E.frDate(u.lmrDate)}</strong>, textes vérifiés le <strong>${E.frDate(u.txtDate)}</strong>.`;
     const head = u.level === "bad" ? "Données trop anciennes : vérifiez chaque LMR sur la base officielle." : !u.online ? "Mise à jour impossible : l'application utilise sa dernière copie." : u.feedErrors.length || u.errors.some(e => /copie/.test(e)) ? "Une source n'a pas pu être mise à jour." : pend.length ? "De nouveaux textes sont à relire." : "Réglementation à jour.";
-    const notes = [...u.changed.map(f => ({ "lmr.json": "LMR actualisées", "substances.json": "DJA et ARfD actualisées", "agrinfo.json": "Suivi AGRINFO actualisé", "textes.json": "Veille des textes actualisée", "reviewed.json": "Relecture des textes actualisée", "primo.json": "Consommations actualisées" }[f])), ...(u.impact || []), ...u.errors, ...u.feedErrors, ...(u.direct ? [] : ["Vérification directe à l'Office des publications non faite"])];
+    const notes = [...u.changed.map(f => ({ "lmr.json": "LMR actualisées", "substances.json": "DJA et ARfD actualisées", "agrinfo.json": "Suivi AGRINFO actualisé", "textes.json": "Veille des textes actualisée", "reviewed.json": "Relecture des textes actualisée", "primo.json": "Consommations actualisées" }[f])), ...(u.impact || []), ...u.errors, ...u.feedErrors, ...(u.skipped ? ["Version en ligne : les nouveaux textes viennent du relevé quotidien. Le fichier téléchargé interroge en plus l'Office des publications de l'UE à chaque ouverture."] : [])];
     b.className = pend.length && u.level === "ok" ? "warn" : u.level;
     b.innerHTML = `<div class="wrap">${I(b.className === "ok" ? "check" : "warn")}<div class="txt"><strong>${head}</strong> ${d}${notes.length ? `<details><summary>Détail (${notes.length})</summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}</div><button class="btn sm" data-tab="sources">Sources et veille</button></div>`;
   }
   async function check(manual) {
     const before = snapshot();
-    upd = await Updater.check({ manifest, files }, (u, o) => fetch(u, o));
+    upd = await Updater.check({ manifest, files, direct: location.protocol === "file:" }, (u, o) => fetch(u, o));
     if (upd.changed.length) { files = upd.data; load(); Updater.store.set("data", { manifest: upd.manifest, files }); }
     manifest = upd.manifest; pend = Updater.pending(files, upd.newActs);
     const after = snapshot(); upd.impact = Object.keys(after).filter(k => before[k] && before[k].v !== after[k].v).map(k => `Effet sur ce dossier : ${after[k].n}, LMR ${before[k].v} → ${after[k].v} mg/kg`);
