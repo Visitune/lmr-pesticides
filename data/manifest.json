@@ -4,25 +4,25 @@
    "sha256": "4bb3d694093d1cdc3f858406818ef1483466537056633f706dca612450f3c974",
    "bytes": 1119388,
    "changed": "2026-12-30T11:36:51Z",
-   "checked": "2026-12-30T12:02:58Z"
+   "checked": "2026-12-30T12:07:55Z"
   },
   "substances.json": {
    "sha256": "b4daeadd20130355a052892658b9f8d2d6ae4a339cd0643db872198f7b9af74d",
    "bytes": 171265,
    "changed": "2026-12-30T11:36:51Z",
-   "checked": "2026-12-30T12:02:58Z"
+   "checked": "2026-12-30T12:07:55Z"
   },
   "agrinfo.json": {
-   "sha256": "e11cce5c458297ba5548026147339f8268a2fb00a7bce1354981ef9f2a9ef8f7",
-   "bytes": 393310,
-   "changed": "2026-12-30T12:02:58Z",
-   "checked": "2026-12-30T12:02:58Z"
+   "sha256": "b53546219fbd8850ac2cd4088770c23ba5dbe70b67dcb5cbd285097dd75d9c6f",
+   "bytes": 393540,
+   "changed": "2026-12-30T12:07:55Z",
+   "checked": "2026-12-30T12:07:55Z"
   },
   "textes.json": {
    "sha256": "25c5af9632a88ef80767cf4921b739f9b5f320016c8080340426587c50f4a47d",
    "bytes": 22088,
    "changed": "2026-12-30T12:02:58Z",
-   "checked": "2026-12-30T12:02:58Z"
+   "checked": "2026-12-30T12:07:55Z"
   },
   "primo.json": {
    "sha256": "0fb4ec22acc0548c0f1c36fac19d1b0d09d78e9bc7ccfcbfbe73e6c521cf2f32",
@@ -36,7 +36,7 @@
   }
  },
  "cross": {
-  "compared": 3834,
+  "compared": 3837,
   "gaps": 4,
   "examples": [
    [
@@ -77,6 +77,6 @@
    ]
   ]
  },
- "run": "2026-12-30T12:02:58Z",
+ "run": "2026-12-30T12:07:55Z",
  "schema": 1
 }
