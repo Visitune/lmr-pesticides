@@ -210,7 +210,7 @@
     compute(); persist();
     const f = keep && document.activeElement && (document.activeElement.dataset.p || document.activeElement.id), byId = f && !document.activeElement.dataset.p;
     const S = sectionOf(tab), work = S.id === "dossier";
-    document.body.dataset.section = S.id; document.body.dataset.tab = tab;
+    document.body.dataset.section = S.id; document.body.dataset.view = tab;
     $("#tabs").innerHTML = SECTIONS.map(s => ["accueil", "verifier", "veille"].includes(s.id) ? s.tabs.map(navItem).join("") : `<p class="grp">${s.id === "apprendre" ? "Apprendre" : "Traiter mon cas"}</p>${s.tabs.map(navItem).join("")}`).join("");
     $("#bottom").innerHTML = SECTIONS.map(s => `<button data-tab="${s.tabs[0][0]}"${s === S ? ' aria-current="page"' : ""}>${I(s.icon)}<span>${s.id === "dossier" ? "Dossier" : s.t}</span></button>`).join("");
     $("#subnav").innerHTML = S.tabs.length > 1 ? S.tabs.map(navItem).join("") : "";
@@ -265,14 +265,17 @@
     waive(b) { const t = document.getElementById("w-" + b.dataset.id).value.trim(); if (t.length < 20) return toast("La justification est trop courte"); if (!c.author.trim()) { toast("Indiquez le relecteur en haut de page"); return; } c.waivers[b.dataset.id] = { text: t, author: c.author, at: E.today(), sig: b.dataset.sig }; draw(); },
     print() { $("#report").innerHTML = report(); print(); }, erase() { if (confirm("Effacer ce dossier du navigateur ?")) { c = E.blank(); go("cas"); } },
     async copy(b) { const t = document.getElementById("t" + b.dataset.k); try { await navigator.clipboard.writeText(t.textContent); toast("Texte copié"); } catch { getSelection().selectAllChildren(t); toast("Texte sélectionné : Ctrl + C pour copier"); } },
+    theme() { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); },
     check() { check(true); }, feeds,
     quickopen() { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ces données ?")) return; c = quickCase(); go("cas"); toast("Dossier créé : complétez-le"); },
   };
   document.addEventListener("click", e => { const o = e.target.closest("[data-opt]"); if (o) return choose(o); const l = e.target.closest("[data-learn]"); if (l) return learn.act(l, () => draw());
-    const b = e.target.closest("[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
+    const b = e.target.closest("button[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
   const REDRAW = /^(state|sector|audience|origin|context|role|organic|productId|unit|dates|results|where|mass|risk|fate|actions|siblings|counter|cause|clients|supplier|lab|author)/;
   document.addEventListener("input", e => { const t = e.target; if (t.dataset.sim) return learn.input(t); if (t.dataset.combo) return suggest(t); if (t.dataset.q) { q[t.dataset.q] = t.value; return quickDraw(); } if (t.dataset.p && t.type !== "checkbox") { set(t.dataset.p, t.value); persist(); } });
   document.addEventListener("change", e => { const t = e.target; if (t.id === "file") { const f = t.files[0]; if (f) f.text().then(x => { adopt(JSON.parse(x)); go("cas"); toast("Dossier ouvert"); }).catch(() => toast("Ce fichier n'est pas un dossier valide")); t.value = ""; return; } if (!t.dataset.p) return; set(t.dataset.p, t.type === "checkbox" ? t.checked : t.value); if (REDRAW.test(t.dataset.p)) setTimeout(() => draw(true)); });
+  /* clair par défaut ; le choix sombre est mémorisé */
+  function setTheme(t) { document.documentElement.dataset.theme = t; for (const b of document.querySelectorAll('[data-do="theme"]')) b.textContent = t === "dark" ? "Mode clair" : "Mode sombre"; try { localStorage.setItem("lmr-theme", t); } catch { /* stockage indisponible */ } }
   /* ---------- Listes de recherche ---------- */
   const list = t => document.getElementById("o-" + t.dataset.at);
   function suggest(t) { const l = list(t), r = E.search(t.dataset.combo, t.value); l.innerHTML = r.map((x, k) => `<li role="option" id="${l.id}-${k}" data-opt="${x.id}" data-label="${esc(x.label)}" data-at="${t.dataset.at}" aria-selected="${k === 0}"><span>${esc(x.label)}</span><small>${esc(x.hint)}</small></li>`).join("") || "<li>Aucun résultat</li>"; l.hidden = !t.value.trim(); t.setAttribute("aria-expanded", !l.hidden); t.setAttribute("aria-activedescendant", r.length ? l.id + "-0" : "");
@@ -285,6 +288,7 @@
 
   /* ---------- Départ ---------- */
   (async () => {
+    let theme = "light"; try { theme = localStorage.getItem("lmr-theme") || theme; } catch { /* stockage indisponible */ } setTheme(theme);
     try { const s = localStorage.getItem("lmr-dossier"); if (s) adopt(JSON.parse(s)); } catch { c = E.blank(); }
     addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== tab && (learn.views[k] || V[k])) go(k); });
     if (learn.views[location.hash.slice(1)] || V[location.hash.slice(1)]) tab = location.hash.slice(1);

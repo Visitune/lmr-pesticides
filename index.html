@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="description" content="Dépassement de LMR pesticides : comprendre, s'entraîner, puis traiter son cas, avec les sources officielles.">
 <link rel="icon" href="data:,">
 <title>Dépassement de LMR pesticides : dispositions UE et France</title>
-<style>:root{--bg:#f3f5f2;--surface:#fff;--surface2:#ecf0ea;--ink:#111a15;--muted:#4c5a52;--line:#dbe2da;--ctl:#7b8a81;--brand:#116149;--brand2:#0b3d30;--on:#fff;--amber:#8a4600;--amber-bg:#fdf0dc;--red:#a51d17;--red-bg:#fdeae8;--ok:#11603a;--ok-bg:#e3f4ea;--blue:#1c4ec0;--accent:#d9f275;
+<style>:root{color-scheme:light;--bg:#f3f5f2;--surface:#fff;--surface2:#ecf0ea;--ink:#111a15;--muted:#4c5a52;--line:#dbe2da;--ctl:#7b8a81;--brand:#116149;--brand2:#0b3d30;--on:#fff;--amber:#8a4600;--amber-bg:#fdf0dc;--red:#a51d17;--red-bg:#fdeae8;--ok:#11603a;--ok-bg:#e3f4ea;--blue:#1c4ec0;--accent:#d9f275;
 --side:#0d231c;--side-ink:#dcebe3;--side-mut:#93b0a3;--shadow:0 1px 2px rgba(14,40,28,.06),0 8px 24px -12px rgba(14,40,28,.16);--r:16px;--z-top:20;--z-nav:30;--z-pop:40;--z-toast:50}
-@media(prefers-color-scheme:dark){:root{--bg:#0d120f;--surface:#151c18;--surface2:#1d2620;--ink:#e9f0ec;--muted:#a3b4aa;--line:#2b372f;--ctl:#718278;--brand:#63d3a2;--brand2:#9be8c5;--on:#06231a;--amber:#f3ae60;--amber-bg:#35271a;--red:#ff9d94;--red-bg:#3a201e;--ok:#8fe0b4;--ok-bg:#183126;--blue:#9bbcff;--accent:#cfe96a;--side:#0a100d;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6)}}
+html[data-theme=dark]{color-scheme:dark;--bg:#0d120f;--surface:#151c18;--surface2:#1d2620;--ink:#e9f0ec;--muted:#a3b4aa;--line:#2b372f;--ctl:#718278;--brand:#63d3a2;--brand2:#9be8c5;--on:#06231a;--amber:#f3ae60;--amber-bg:#35271a;--red:#ff9d94;--red-bg:#3a201e;--ok:#8fe0b4;--ok-bg:#183126;--blue:#9bbcff;--accent:#cfe96a;--side:#0a100d;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -21,7 +21,7 @@ svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-
 
 /* ---------- Ossature : menu à gauche, barre en bas sur mobile ---------- */
 #side{position:fixed;inset:0 auto 0 0;width:264px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;z-index:var(--z-nav);padding:14px 12px}
-.brand{display:flex;gap:11px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px 8px 12px;cursor:pointer}.brand svg{width:34px;height:34px;color:var(--accent)}@media(prefers-color-scheme:light){.brand svg{color:#d9f275}}.brand b{display:block;font-size:16px}.brand small{color:var(--side-mut);font-size:12.5px}
+.brand{display:flex;gap:11px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px 8px 12px;cursor:pointer}.brand svg{width:34px;height:34px;color:var(--accent)}.brand b{display:block;font-size:16px}.brand small{color:var(--side-mut);font-size:12.5px}
 #tabs{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2f4a3f transparent}
 #tabs .grp{margin:14px 10px 4px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--side-mut);font-weight:700}
 #tabs button{display:flex;gap:11px;align-items:center;width:100%;min-height:40px;border:0;border-radius:10px;background:none;color:var(--side-ink);font:inherit;font-size:14.5px;font-weight:550;text-align:left;padding:7px 10px;cursor:pointer}
@@ -35,7 +35,7 @@ svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-
 #subnav,#bottom{display:none}
 @media(max-width:640px){#banner .btn{display:none}#banner .wrap{font-size:13.5px}}
 #banner{border-bottom:1px solid var(--line);background:var(--surface);font-size:14.5px}#banner .wrap{display:flex;gap:12px;align-items:flex-start;padding:9px clamp(14px,2vw,32px);flex-wrap:wrap}
-#banner .txt{flex:1 1 300px;min-width:0}#banner.ok{display:none}body[data-tab=sources] #banner.ok{display:block}#banner.warn{background:var(--amber-bg)}#banner.bad{background:var(--red-bg)}#banner ul{margin:4px 0 0;padding-left:18px}
+#banner .txt{flex:1 1 300px;min-width:0}#banner.ok{display:none}body[data-view=sources] #banner.ok{display:block}#banner.warn{background:var(--amber-bg)}#banner.bad{background:var(--red-bg)}#banner ul{margin:4px 0 0;padding-left:18px}
 #banner details{border:0;padding:0}
 @media(max-width:999px){
   #side{display:none}#shell{margin-left:0;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -46,6 +46,8 @@ svg.i{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-
   #toast{bottom:84px!important}
 }
 @media(max-width:640px){#top{flex-wrap:wrap}#tools{width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}#subnav{position:static}#top{position:static}}
+
+.theme-m{display:none}@media(max-width:999px){.theme-m{display:inline-flex;margin-left:auto}}
 
 /* ---------- Composants ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--ctl);border-radius:12px;padding:9px 17px;font:inherit;font-weight:650;font-size:15px;background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
@@ -123,25 +125,25 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:40px;margin:0}
 
 /* ---------- Grands écrans : le contenu occupe la largeur en colonnes ---------- */
 @media(min-width:1280px){
-  body:is([data-tab=cas],[data-tab=verdict],[data-tab=risque],[data-tab=devenir],[data-tab=revue],[data-tab=dossier],[data-tab=guide],[data-tab=sources],[data-tab=verifier]) #main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;align-content:start}
+  body:is([data-view=cas],[data-view=verdict],[data-view=risque],[data-view=devenir],[data-view=revue],[data-view=dossier],[data-view=guide],[data-view=sources],[data-view=verifier]) #main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;align-content:start}
   body:not([data-section=apprendre]) #main>:is(.sec,.verdict,.obj){margin:0}
-  body[data-tab=guide] #main>*{margin:0}
-  #main>.verdict,#main>.row,body[data-tab=guide] #main>.sec:first-child,body[data-tab=sources] #main>.sec:last-child,body[data-tab=revue] #main>.sec{grid-column:1/-1}
-  body[data-tab=verdict] #main>.sec:only-of-type{grid-column:1/-1}
-  body[data-tab=devenir] #main>.sec:nth-child(2){order:3;grid-column:1/-1}
-  body[data-tab=dispositions] #main>.sec:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-content:start}
-  body[data-tab=dispositions] #main>.sec>h2{grid-column:1/-1}body[data-tab=dispositions] .disp{border-top:1px solid var(--line)}
+  body[data-view=guide] #main>*{margin:0}
+  #main>.verdict,#main>.row,body[data-view=guide] #main>.sec:first-child,body[data-view=sources] #main>.sec:last-child,body[data-view=revue] #main>.sec{grid-column:1/-1}
+  body[data-view=verdict] #main>.sec:only-of-type{grid-column:1/-1}
+  body[data-view=devenir] #main>.sec:nth-child(2){order:3;grid-column:1/-1}
+  body[data-view=dispositions] #main>.sec:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-content:start}
+  body[data-view=dispositions] #main>.sec>h2{grid-column:1/-1}body[data-view=dispositions] .disp{border-top:1px solid var(--line)}
   .cases{grid-template-columns:repeat(4,minmax(0,1fr))}
   .track{flex-direction:column;overflow:visible;padding:0;gap:6px}
-  body[data-tab=comprendre] #main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 24px;align-items:start;align-content:start}
-  body[data-tab=comprendre] #main>.ph{grid-column:1/-1}
+  body[data-view=comprendre] #main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 24px;align-items:start;align-content:start}
+  body[data-view=comprendre] #main>.ph{grid-column:1/-1}
   .track button{flex:0 0 auto;flex-direction:row;gap:14px;text-align:left;font-size:14.5px;padding:7px 4px}
   .track button::before{left:26px;top:-50%;width:3px;height:100%}
 }
 @media(min-width:1600px){.lab-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media print{:root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#bbb;--surface2:#f3f3f3}body>*:not(#report){display:none!important}#report{display:block;font-size:11pt}#report h2{font-size:14pt;margin-top:16pt;break-after:avoid}#report table{font-size:9.5pt}#report tr,#report .obj{break-inside:avoid}a{color:#000}}
+@media print{:root,html[data-theme=dark]{--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#bbb;--surface2:#f3f3f3}body>*:not(#report){display:none!important}#report{display:block;font-size:11pt}#report h2{font-size:14pt;margin-top:16pt;break-after:avoid}#report table{font-size:9.5pt}#report tr,#report .obj{break-inside:avoid}a{color:#000}}
 </style>
 </head>
 <body>
@@ -149,11 +151,12 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:40px;margin:0}
 <aside id="side">
   <button class="brand" data-tab="accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 8 5 13 12 15 7-2 12-7 12-15V7z" fill="currentColor" opacity=".22"/><path d="M16 2 4 7v8c0 8 5 13 12 15 7-2 12-7 12-15V7zM10 16l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>LMR Pesticides</b><small>Décider, prouver, vérifier</small></span></button>
   <nav id="tabs" aria-label="Menu principal"></nav>
-  <div class="side-foot"><div id="fresh"></div><button class="link" data-do="page">Télécharger l'application</button></div>
+  <div class="side-foot"><div id="fresh"></div><button class="link" data-do="theme">Mode sombre</button><button class="link" data-do="page">Télécharger l'application</button></div>
 </aside>
 <div id="shell">
   <header id="top">
     <h1 id="title">Accueil</h1>
+    <button class="btn sm theme-m" data-do="theme">Mode sombre</button>
     <div id="tools" hidden><button class="btn sm" data-do="new">Nouveau</button><button class="btn sm" data-do="open">Ouvrir</button><button class="btn sm" data-do="save">Enregistrer</button><button class="btn sm" data-do="example">Exemple</button></div>
     <input type="file" id="file" accept=".json,application/json" hidden aria-label="Fichier de dossier">
   </header>
@@ -1063,7 +1066,7 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:40px;margin:0}
     compute(); persist();
     const f = keep && document.activeElement && (document.activeElement.dataset.p || document.activeElement.id), byId = f && !document.activeElement.dataset.p;
     const S = sectionOf(tab), work = S.id === "dossier";
-    document.body.dataset.section = S.id; document.body.dataset.tab = tab;
+    document.body.dataset.section = S.id; document.body.dataset.view = tab;
     $("#tabs").innerHTML = SECTIONS.map(s => ["accueil", "verifier", "veille"].includes(s.id) ? s.tabs.map(navItem).join("") : `<p class="grp">${s.id === "apprendre" ? "Apprendre" : "Traiter mon cas"}</p>${s.tabs.map(navItem).join("")}`).join("");
     $("#bottom").innerHTML = SECTIONS.map(s => `<button data-tab="${s.tabs[0][0]}"${s === S ? ' aria-current="page"' : ""}>${I(s.icon)}<span>${s.id === "dossier" ? "Dossier" : s.t}</span></button>`).join("");
     $("#subnav").innerHTML = S.tabs.length > 1 ? S.tabs.map(navItem).join("") : "";
@@ -1118,14 +1121,17 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:40px;margin:0}
     waive(b) { const t = document.getElementById("w-" + b.dataset.id).value.trim(); if (t.length < 20) return toast("La justification est trop courte"); if (!c.author.trim()) { toast("Indiquez le relecteur en haut de page"); return; } c.waivers[b.dataset.id] = { text: t, author: c.author, at: E.today(), sig: b.dataset.sig }; draw(); },
     print() { $("#report").innerHTML = report(); print(); }, erase() { if (confirm("Effacer ce dossier du navigateur ?")) { c = E.blank(); go("cas"); } },
     async copy(b) { const t = document.getElementById("t" + b.dataset.k); try { await navigator.clipboard.writeText(t.textContent); toast("Texte copié"); } catch { getSelection().selectAllChildren(t); toast("Texte sélectionné : Ctrl + C pour copier"); } },
+    theme() { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); },
     check() { check(true); }, feeds,
     quickopen() { if ((c.lot || c.productId) && !["EXEMPLE", "SIMULATION"].includes(c.ref) && !confirm("Remplacer le dossier affiché par ces données ?")) return; c = quickCase(); go("cas"); toast("Dossier créé : complétez-le"); },
   };
   document.addEventListener("click", e => { const o = e.target.closest("[data-opt]"); if (o) return choose(o); const l = e.target.closest("[data-learn]"); if (l) return learn.act(l, () => draw());
-    const b = e.target.closest("[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
+    const b = e.target.closest("button[data-tab],[data-do]"); if (!b) return; b.dataset.tab ? go(b.dataset.tab) : DO[b.dataset.do](b); });
   const REDRAW = /^(state|sector|audience|origin|context|role|organic|productId|unit|dates|results|where|mass|risk|fate|actions|siblings|counter|cause|clients|supplier|lab|author)/;
   document.addEventListener("input", e => { const t = e.target; if (t.dataset.sim) return learn.input(t); if (t.dataset.combo) return suggest(t); if (t.dataset.q) { q[t.dataset.q] = t.value; return quickDraw(); } if (t.dataset.p && t.type !== "checkbox") { set(t.dataset.p, t.value); persist(); } });
   document.addEventListener("change", e => { const t = e.target; if (t.id === "file") { const f = t.files[0]; if (f) f.text().then(x => { adopt(JSON.parse(x)); go("cas"); toast("Dossier ouvert"); }).catch(() => toast("Ce fichier n'est pas un dossier valide")); t.value = ""; return; } if (!t.dataset.p) return; set(t.dataset.p, t.type === "checkbox" ? t.checked : t.value); if (REDRAW.test(t.dataset.p)) setTimeout(() => draw(true)); });
+  /* clair par défaut ; le choix sombre est mémorisé */
+  function setTheme(t) { document.documentElement.dataset.theme = t; for (const b of document.querySelectorAll('[data-do="theme"]')) b.textContent = t === "dark" ? "Mode clair" : "Mode sombre"; try { localStorage.setItem("lmr-theme", t); } catch { /* stockage indisponible */ } }
   /* ---------- Listes de recherche ---------- */
   const list = t => document.getElementById("o-" + t.dataset.at);
   function suggest(t) { const l = list(t), r = E.search(t.dataset.combo, t.value); l.innerHTML = r.map((x, k) => `<li role="option" id="${l.id}-${k}" data-opt="${x.id}" data-label="${esc(x.label)}" data-at="${t.dataset.at}" aria-selected="${k === 0}"><span>${esc(x.label)}</span><small>${esc(x.hint)}</small></li>`).join("") || "<li>Aucun résultat</li>"; l.hidden = !t.value.trim(); t.setAttribute("aria-expanded", !l.hidden); t.setAttribute("aria-activedescendant", r.length ? l.id + "-0" : "");
@@ -1138,6 +1144,7 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:40px;margin:0}
 
   /* ---------- Départ ---------- */
   (async () => {
+    let theme = "light"; try { theme = localStorage.getItem("lmr-theme") || theme; } catch { /* stockage indisponible */ } setTheme(theme);
     try { const s = localStorage.getItem("lmr-dossier"); if (s) adopt(JSON.parse(s)); } catch { c = E.blank(); }
     addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== tab && (learn.views[k] || V[k])) go(k); });
     if (learn.views[location.hash.slice(1)] || V[location.hash.slice(1)]) tab = location.hash.slice(1);

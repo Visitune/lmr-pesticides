@@ -20,7 +20,19 @@ const tabs = ["accueil", "verifier", "comprendre", "simulateur", "quiz", "cas", 
 async function tour(w, h, dark, name) {
   const p = await page(w, h, dark, name);
   console.log(name, "bandeau :", await p.J("return document.querySelector('#banner').innerText.replace(/\\s+/g,' ').slice(0,260)"));
-  check(await p.J("return document.body.dataset.tab==='accueil'&&document.querySelectorAll('.path').length===2"), name + " accueil : deux parcours");
+  check(await p.J("return document.documentElement.dataset.theme==='light'&&getComputedStyle(document.body).backgroundColor==='rgb(243, 245, 242)'"), name + " mode clair par défaut, même si l'appareil est en sombre");
+  if (dark) await p.J("[...document.querySelectorAll('[data-do=theme]')][0].click()");
+  /* vrais clics et vraies frappes : un champ rempli par programme ne prouve pas qu'on peut le saisir */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const click = async sel => { const a = await p.J(`const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`); if (!a) return false; for (const type of ["mousePressed", "mouseReleased"]) await p.S("Input.dispatchMouseEvent", { type, ...a, button: "left", clickCount: 1 }); await wait(250); return true; };
+  const type = async t => { for (const ch of t) { await p.S("Input.dispatchKeyEvent", { type: "keyDown", text: ch, key: ch }); await p.S("Input.dispatchKeyEvent", { type: "keyUp", key: ch }); await wait(20); } await wait(250); };
+  await p.J("LMRApp.go('verifier')"); await click('[id="c-q.product"]'); await type("datt"); await click('[id="o-q.product-0"]'); await click('[id="c-q.residue"]'); await type("chlorpy"); await click('[id="o-q.residue-0"]'); await click("#q-value"); await type("0,05");
+  check(await p.J("return (document.querySelector('#q-out .verdict .big')||{}).textContent==='Hors des clous'&&document.activeElement.id==='q-value'"), name + " vérification saisie à la souris et au clavier");
+  await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas')"); await click("#f-company"); await type("Essai");
+  check(await p.J("return LMRApp.c.company==='Essai'&&document.activeElement.id==='f-company'"), name + " dossier saisissable");
+  await click('input[data-p="where.stock"]'); check(await p.J("return LMRApp.c.where.stock===true"), name + " case à cocher au clic");
+  await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('accueil')");
+  check(await p.J("return document.body.dataset.view==='accueil'&&document.querySelectorAll('.path').length===2"), name + " accueil : deux parcours");
   check(await p.J("const v=e=>getComputedStyle(document.querySelector(e)).display!=='none';return innerWidth>=1000?v('#side')&&!v('#bottom'):!v('#side')&&v('#bottom')"), name + " menu adapté à l'écran");
   if (w >= 1000) check(await p.J("return document.querySelector('.hero').getBoundingClientRect().width >= (document.documentElement.clientWidth-264)*.9"), name + " le contenu occupe la largeur");
   await p.J("LMRApp.go('verifier')");
