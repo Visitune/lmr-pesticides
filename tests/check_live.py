@@ -35,8 +35,8 @@ elif mode == "links":
         except Exception as e: return u, str(e)[:90]
     for u, r in pmap(one, urls, 10):
         if r != "ok": print("  ", r, u)
-        if r != "ok" and not re.search(r"\b(403|401|429|202)\b", r): bad.append((u, r))
-    print(len(urls), "liens ; un refus 403 signifie que le site bloque les robots")
+        if r != "ok" and not re.search(r"\b(403|401|429|202)\b|HTTP Error 5\d\d", r): bad.append((u, r))  # 5xx : panne du site cité, signalée ci-dessus
+    print(len(urls), "liens ; 403 : robots refusés ; 5xx : site en panne, à revoir")
 elif mode == "quotes":
     S = [s for s in L("app/sources.json") if not s.get("para") and s["mode"] == "officiel"]; N = lambda s: re.sub(r"\W+", "", html.unescape(re.sub(r"<[^>]+>", " ", s))).lower()
     def one(c): return c, N(get(f"http://publications.europa.eu/resource/celex/{c}", headers={"Accept": "application/xhtml+xml", "Accept-Language": "fra"}, timeout=60).decode("utf-8", "replace"))
