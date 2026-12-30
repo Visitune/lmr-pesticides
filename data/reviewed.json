@@ -1,0 +1,21 @@
+{
+ "note": "Textes nouveaux lus par une personne et sans effet sur les règles de décision, ou déjà intégrés. Un acte absent de cette liste fait passer les règles liées à l'état « à relire ».",
+ "acts": {
+  "32026R2818": "Modifie le règlement bio 2018/848. Articles 28 et 29 : pas de changement des obligations de l'opérateur en cas de soupçon.",
+  "DGAL/SDEIGIR/2026-780": "Campagne 2027, intégrée : statuts et suites.",
+  "DGAL/SDEIGIR/2026-778": "Campagne 2027, denrées animales : mêmes statuts.",
+  "32026R1388": "Techniques génomiques : ne modifie que l'article 23 du règlement 2017/625. Sans effet sur les articles cités.",
+  "32026R1392": "Matériels forestiers : étend le champ du règlement 2017/625. Article 138 inchangé pour les denrées.",
+  "32026R1206": "Met à jour les annexes du règlement 2019/1793, déjà consolidées dans le lien fourni.",
+  "32026R0459": "Huile d'acide arachidonique de Chine : met à jour les annexes du règlement 2019/1793.",
+  "32026R0194": "Met à jour les annexes du règlement 2019/1793, déjà consolidées dans le lien fourni.",
+  "32026R1120": "Coformulants interdits (annexe III du règlement 1107/2009). Sans effet sur les règles de décision.",
+  "32026R0743": "Protéines des laits infantiles (annexes I à III). Limites de pesticides inchangées."
+ },
+ "gaps": {
+  "293|3310": "L'annexe I renvoie cette épice à la LMR de la racine correspondante, corrigée du séchage : la base UE n'affiche donc pas de valeur directe.",
+  "293|3710": "L'annexe I renvoie cette épice à la LMR de la racine correspondante, corrigée du séchage : la base UE n'affiche donc pas de valeur directe.",
+  "295|3310": "L'annexe I renvoie cette épice à la LMR de la racine correspondante, corrigée du séchage : la base UE n'affiche donc pas de valeur directe.",
+  "295|3710": "L'annexe I renvoie cette épice à la LMR de la racine correspondante, corrigée du séchage : la base UE n'affiche donc pas de valeur directe."
+ }
+}

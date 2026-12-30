@@ -1,0 +1,44 @@
+/* Navigateur réel (Edge ou Chrome), sans dépendance : node tests/browser.mjs <url ou fichier> <dossier de captures> */
+import { spawn } from "node:child_process"; import { mkdtempSync, writeFileSync, existsSync, mkdirSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const [target, shots, only] = process.argv.slice(2), url = /^http/.test(target) ? target : pathToFileURL(path.resolve(target)).href; mkdirSync(shots, { recursive: true });
+const exe = [process.env.BROWSER, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(p => p && existsSync(p));
+const proc = spawn(exe, ["--headless=new", "--remote-debugging-port=0", "--no-first-run", "--disable-gpu", "--user-data-dir=" + mkdtempSync(path.join(tmpdir(), "lmr-")), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const ws = await new Promise((ok, ko) => { let b = ""; proc.stderr.on("data", d => { b += d; const m = b.match(/ws:\/\/\S+/); if (m) ok(m[0]); }); setTimeout(() => ko(new Error("navigateur muet")), 15000); });
+const sock = new WebSocket(ws); await new Promise(r => sock.onopen = r); setTimeout(() => { console.log('ÉCHEC délai de 75 s dépassé'); proc.kill(); process.exit(2); }, 75000).unref(); let n = 0; const wait = new Map(), errors = [];
+sock.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const w = wait.get(m.id); wait.delete(m.id); m.error ? w[1](new Error(m.error.message)) : w[0](m.result); } else if (m.method === "Runtime.exceptionThrown") errors.push("exception : " + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push("console : " + m.params.args.map(a => a.value).join(" ")); else if (m.method === "Page.javascriptDialogOpening") send("Page.handleJavaScriptDialog", { accept: true }, m.sessionId).catch(() => {}); else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") errors.push("journal : " + m.params.entry.text + " " + (m.params.entry.url || "")); };
+const send = (method, params = {}, sessionId) => new Promise((ok, ko) => { const id = ++n; wait.set(id, [ok, ko]); sock.send(JSON.stringify({ id, method, params, sessionId })); });
+const bad = []; const check = (ok, t) => { console.log((ok ? "ok   " : "ÉCHEC ") + t); if (!ok) bad.push(t); };
+async function page(w, h, dark, name) {
+  const { targetId } = await send("Target.createTarget", { url: "about:blank" }), { sessionId: s } = await send("Target.attachToTarget", { targetId, flatten: true });
+  const S = (m, p) => send(m, p, s), J = async x => { const r = await S("Runtime.evaluate", { expression: `(async()=>{${x}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+  await S("Runtime.enable"); await S("Log.enable"); await S("Page.enable"); await S("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 }); await S("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
+  await S("Page.navigate", { url }); for (let i = 0; i < 150; i++) { await new Promise(r => setTimeout(r, 200)); if (await J("return !!(window.LMRApp&&LMRApp.upd)").catch(() => false)) break; }
+  const shot = async (t, full) => { const m = full ? await J("return document.documentElement.scrollHeight") : h; const r = await S("Page.captureScreenshot", { format: "png", captureBeyondViewport: !!full, clip: { x: 0, y: 0, width: w, height: Math.min(m, 2600), scale: 1 } }); writeFileSync(path.join(shots, `${name}-${t}.png`), Buffer.from(r.data, "base64")); };
+  return { J, shot, S, close: () => send("Target.closeTarget", { targetId }) };
+}
+const tabs = ["cas", "verdict", "risque", "dispositions", "devenir", "revue", "dossier", "guide", "sources"];
+async function tour(w, h, dark, name) {
+  const p = await page(w, h, dark, name);
+  console.log(name, "bandeau :", await p.J("return document.querySelector('#banner').innerText.replace(/\\s+/g,' ').slice(0,260)"));
+  await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas')"); check(await p.J("return LMRApp.v.status==='indetermine'"), name + " dossier vide sans conclusion"); await p.shot("vide");
+  await p.J("document.querySelector('[data-do=example]').click()"); check(await p.J("return LMRApp.v.status==='non_conforme'&&LMRApp.v.measure==='rappel'"), name + " exemple : non conforme et rappel");
+  for (const t of tabs) { await p.J(`LMRApp.go('${t}')`); const o = await p.J("return document.documentElement.scrollWidth-innerWidth"); check(o <= 0, `${name} ${t} : pas de débordement (${o})`); await p.shot(t, true); }
+  if (name === "bureau") {
+    await p.J("LMRApp.adopt({schema:1,results:[]});LMRApp.go('cas');const i=document.getElementById('c-product');i.focus();i.value='pomme';i.dispatchEvent(new Event('input',{bubbles:true}));");
+    await p.shot("liste"); await p.J("document.getElementById('c-product').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
+    check(await p.J("return LMRApp.c.productName==='Pommes'"), "choix du produit au clavier");
+    await p.J("const i=document.getElementById('c-results.0');i.value='glyphos';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))");
+    await p.J("const i=document.querySelector('[data-p=\"results.0.value\"]');i.value='0,45';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,300))");
+    check(await p.J("return LMRApp.v.items[0].x===0.45&&LMRApp.v.items[0].limit>0"), "saisie avec virgule, LMR trouvée");
+    check(await p.J("LMRApp.adopt({schema:1,lot:'<img src=x onerror=window.pwn=1>',results:[{name:'<b>x</b>',value:'1'}]});for(const t of " + JSON.stringify(tabs) + ")LMRApp.go(t);document.getElementById('report').innerHTML=LMRApp.report();await new Promise(r=>setTimeout(r,300));return !window.pwn&&!document.querySelector('#main b x')"), "dossier piégé : aucun code exécuté");
+    await p.J("window.confirm=()=>true;document.querySelector('[data-do=example]').click();LMRApp.go('revue');const w=document.getElementById('who');w.value='Test';w.dispatchEvent(new Event('input',{bubbles:true}));w.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,200));document.querySelector('[data-do=review]').click()");
+    check(await p.J("return LMRApp.c.history.length===1"), "revue enregistrée");
+    const copy = await p.J("let t;const o=URL.createObjectURL;URL.createObjectURL=b=>{t=b;return o(b)};document.querySelector('[data-do=page]').click();URL.createObjectURL=o;return await t.text()"); writeFileSync(path.join(shots, "copie.html"), copy); check(copy.length > 1.5e6 && !copy.includes("EXEMPLE</") && copy.includes("<main id=\"main\"></main>"), "copie téléchargée propre");
+    await p.J("LMRApp.go('sources');document.querySelector('[data-do=feeds]').click();await new Promise(r=>setTimeout(r,5000))"); check(await p.J("return document.querySelectorAll('#feeds li').length>8"), "actualités et rappels chargés");
+    await p.J("document.getElementById('report').innerHTML=LMRApp.report()"); const pdf = await p.S("Page.printToPDF", { printBackground: true }); writeFileSync(path.join(shots, "dossier.pdf"), Buffer.from(pdf.data, "base64"));
+  }
+  await p.close();
+}
+try { await Promise.all([[1280, 900, false, "bureau"], [1280, 900, true, "sombre"], [390, 844, false, "mobile"]].filter(x => !only || only === x[3]).map(x => tour(...x))); } catch (e) { bad.push(e.message); console.log(e); }
+const known = errors.filter(e => !/lmr-pesticides\/main\/data\/manifest\.json/.test(e) || process.env.STRICT); known.forEach(e => check(false, e)); if (errors.length !== known.length) console.log("(dépôt pas encore publié : manifeste absent)");
+sock.close(); proc.kill(); console.log(bad.length ? bad.length + " échec(s)" : "tout est bon"); process.exit(bad.length ? 1 : 0);

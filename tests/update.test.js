@@ -1,0 +1,23 @@
+/* Simulations de la vérification au lancement : aucune connexion réelle. */
+const { test } = require("node:test"), A = require("node:assert/strict"), U = require("../app/update.js"), crypto = require("node:crypto");
+const NOW = Date.parse("2027-01-10T12:00:00Z"), enc = o => new TextEncoder().encode(JSON.stringify(o)), sha = b => crypto.createHash("sha256").update(b).digest("hex");
+const many = (n, f) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i, f(i)]));
+const base = () => ({ "lmr.json": { products: Array(381).fill(0), residues: many(686, () => ({})) }, "substances.json": many(1487, () => ({})), "agrinfo.json": { changes: {} }, "textes.json": { eu: [{ celex: "32026R0001", kind: "lmr", act: "32005R0396" }], fr: { hits: [] } }, "reviewed.json": { acts: {} }, "primo.json": { children: {} } });
+const man = (files, day) => ({ schema: 1, run: day, files: Object.fromEntries(Object.entries(files).map(([n, o]) => [n, { sha256: sha(enc(o)), checked: day, changed: day }])) });
+const world = ({ files, manifest, acts = [], down = [], corrupt = [] }) => async url => {
+  if (down.some(d => url.includes(d))) throw new Error("réseau");
+  if (url.includes("sparql")) return new Response(JSON.stringify({ results: { bindings: acts.map(c => ({ a: { value: "32002R0178" }, c: { value: c }, d: { value: "2027-01-09" } })) } }));
+  const n = url.split("/").pop(); if (n === "manifest.json") return new Response(JSON.stringify(manifest));
+  const b = enc(files[n]); if (corrupt.includes(n)) b[20] ^= 1; return new Response(b);
+};
+const start = () => { const files = base(); return { files, manifest: man(files, "2027-01-09T06:00:00Z") }; };
+test("à jour", async () => { const s = start(), o = await U.check(s, world(s), NOW); A.equal(o.level, "ok"); A.deepEqual(o.changed, []); A.deepEqual(o.errors, []); });
+test("nouvelle LMR : téléchargée, seule, et utilisée", async () => { const s = start(), files = base(); files["lmr.json"].residues[5] = { neuf: 1 }; const o = await U.check(s, world({ files, manifest: man(files, "2027-01-10T06:00:00Z") }), NOW); A.deepEqual(o.changed, ["lmr.json"]); A.deepEqual(o.data["lmr.json"].residues[5], { neuf: 1 }); A.equal(o.level, "ok"); });
+test("fichier corrompu : refusé, copie précédente gardée, signalé", async () => { const s = start(), files = base(); files["lmr.json"].residues[5] = { neuf: 1 }; const o = await U.check(s, world({ files, manifest: man(files, "2027-01-10T06:00:00Z"), corrupt: ["lmr.json"] }), NOW); A.deepEqual(o.changed, []); A.deepEqual(o.data["lmr.json"].residues[5], {}); A.equal(o.level, "warn"); A.match(o.errors[0], /empreinte/); A.equal(o.lmrDate, "2027-01-09T06:00:00Z"); });
+test("fichier vide mais bien signé : refusé", async () => { const s = start(), files = base(); files["lmr.json"] = { products: [], residues: {} }; const o = await U.check(s, world({ files, manifest: man(files, "2027-01-10T06:00:00Z") }), NOW); A.match(o.errors[0], /incomplet/); A.equal(o.level, "warn"); });
+test("nouvel acte vu en direct : règle à relire", async () => { const s = start(), o = await U.check(s, world({ ...s, acts: ["32027R0009", "32026R0001"] }), NOW); A.deepEqual(o.newActs.map(x => x.celex), ["32027R0009"]); A.equal(o.level, "warn"); A.equal(U.pending(o.data, o.newActs).length, 1); });
+test("acte relu par une personne : plus en attente", () => { const f = base(); f["textes.json"].eu.push({ celex: "32027R0009", kind: "regle", act: "32002R0178", label: "x" }); A.equal(U.pending(f, []).length, 1); f["reviewed.json"].acts["32027R0009"] = "lu"; A.equal(U.pending(f, []).length, 0); });
+test("source en panne côté collecte : visible", async () => { const s = start(), m = man(s.files, "2027-01-10T06:00:00Z"); m.files["lmr.json"].error = "collecte impossible"; const o = await U.check(s, world({ files: s.files, manifest: m }), NOW); A.equal(o.level, "warn"); A.equal(o.feedErrors.length, 1); });
+test("hors ligne : copie et date affichées", async () => { const s = start(), o = await U.check(s, world({ ...s, down: ["http"] }), NOW); A.equal(o.online, false); A.equal(o.direct, false); A.equal(o.level, "warn"); A.equal(o.lmrDate, "2027-01-09T06:00:00Z"); });
+test("plus de 7 jours : alerte rouge, même en ligne", async () => { const s = start(), o = await U.check(s, world(s), NOW + 9 * 864e5); A.equal(o.level, "bad"); A.ok(o.age > 7); });
+test("un manifeste plus ancien ne remplace pas des données plus récentes", async () => { const s = start(), files = base(); files["agrinfo.json"] = { changes: { vieux: 1 } }; const o = await U.check(s, world({ files, manifest: man(files, "2027-01-01T06:00:00Z") }), NOW); A.deepEqual(o.changed, []); });

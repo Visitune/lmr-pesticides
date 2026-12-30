@@ -1,0 +1,470 @@
+{
+ "eu": [
+  {
+   "celex": "32026R2818",
+   "date": "2026-12-16",
+   "title": "Règlement (UE) 2026/2818 du Parlement européen et du Conseil du 16 décembre 2026 modifiant le règlement (UE) 2018/848 en ce qui concerne certaines règles de production, d’étiquetage et de certification ainsi que certaines règles relatives aux échanges commerciaux avec les pays tiers (Texte présentant de l'intérêt pour l'EEE)",
+   "act": "32018R0848",
+   "label": "Règl. 2018/848 (bio)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R2299",
+   "date": "2026-10-15",
+   "title": "Règlement (UE) 2026/2299 de la Commission du 15 octobre 2026 modifiant les annexes II et III du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de difénoconazole présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R2289",
+   "date": "2026-10-15",
+   "title": "Règlement (UE) 2026/2289 de la Commission du 15 octobre 2026 modifiant l’annexe II du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus d’acéquinocyl, de deltaméthrine, de dodine, d’hydrazide maléique, de pinoxadène et de prothioconazole présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R1546",
+   "date": "2026-07-08",
+   "title": "Règlement (UE) 2026/1546 de la Commission du 8 juillet 2026 modifiant les annexes II, III et V du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de bénomyl, de carbendazime et de thiophanate-méthyl présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R1388",
+   "date": "2026-06-17",
+   "title": "Règlement (UE) 2026/1388 du Parlement européen et du Conseil du 17 juin 2026 concernant les végétaux obtenus au moyen de certaines nouvelles techniques génomiques et leurs produits, et modifiant le règlement (UE) 2017/625 (Texte présentant de l'intérêt pour l'EEE)",
+   "act": "32017R0625",
+   "label": "Règl. 2017/625 (contrôles officiels)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R1339",
+   "date": "2026-06-17",
+   "title": "Règlement (UE) 2026/1339 de la Commission du 17 juin 2026 rectifiant le règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de fenpyrazamine présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R1314",
+   "date": "2026-06-15",
+   "title": "Règlement (UE) 2026/1314 de la Commission du 15 juin 2026 modifiant les annexes II, III et V du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de 1,4-diméthylnaphtalène, de chlorméquat, de métribuzine, de métribuzine-desamino-diketo (métribuzine-DADK), de terbuthylazine et de triclopyr présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R1206",
+   "date": "2026-06-09",
+   "title": "Règlement d’exécution (UE) 2026/1206 de la Commission du 9 juin 2026 modifiant le règlement d’exécution (UE) 2019/1793 relatif au renforcement temporaire des contrôles officiels et aux mesures d’urgence régissant l’entrée dans l’Union de certains biens provenant de certains pays tiers",
+   "act": "32019R1793",
+   "label": "Règl. 2019/1793 (contrôles renforcés à l'import)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R1120",
+   "date": "2026-05-26",
+   "title": "Règlement (UE) 2026/1120 de la Commission du 26 mai 2026 modifiant l’annexe III du règlement (CE) no 1107/2009 du Parlement européen et du Conseil en ajoutant douze coformulants ne pouvant pas entrer dans la composition des produits phytopharmaceutiques",
+   "act": "32009R1107",
+   "label": "Règl. 1107/2009 (produits phytopharmaceutiques)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R1392",
+   "date": "2026-05-20",
+   "title": "Règlement (UE) 2026/1392 du Parlement européen et du Conseil du 20 mai 2026 concernant la production et la commercialisation de matériels forestiers de reproduction, modifiant les règlements (UE) 2016/2031 et (UE) 2017/625 du Parlement européen et du Conseil et abrogeant la directive 1999/105/CE du Conseil (règlement relatif aux MFR) (Texte présentant de l'intérêt pour l'EEE)",
+   "act": "32017R0625",
+   "label": "Règl. 2017/625 (contrôles officiels)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R0876",
+   "date": "2026-04-21",
+   "title": "Règlement (UE) 2026/876 de la Commission du 21 avril 2026 modifiant l’annexe II du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus d’acétamipride, d’aclonifène, de deltaméthrine, d’oxathiapiproline et de phosphonates de potassium présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0840",
+   "date": "2026-04-15",
+   "title": "Règlement (UE) 2026/840 de la Commission du 15 avril 2026 modifiant les annexes II et III du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus des composés du cuivre présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0752",
+   "date": "2026-03-31",
+   "title": "Règlement (UE) 2026/752 de la Commission du 31 mars 2026 modifiant l’annexe IV du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus des substances Allium fistulosum, transformé; lysat de Willaertia magna; hydroxyde de magnésium E528; granulés déshydratés d’Onobrychis viciifolia (sainfoin) et extrait de pépins de Vitis vinifera L. (extrait d",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0751",
+   "date": "2026-03-31",
+   "title": "Règlement (UE) 2026/751 de la Commission du 31 mars 2026 rectifiant le règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de flupyradifurone et de phosphonate de potassium présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0743",
+   "date": "2026-03-30",
+   "title": "Règlement délégué (UE) 2026/743 de la Commission du 30 mars 2026 modifiant le règlement délégué (UE) 2016/127 en ce qui concerne les exigences relatives aux protéines applicables aux préparations pour nourrissons et aux préparations de suite à base d’hydrolysats de protéines",
+   "act": "32016R0127",
+   "label": "Règl. 2016/127 (infantile)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R0742",
+   "date": "2026-03-30",
+   "title": "Règlement (UE) 2026/742 de la Commission du 30 mars 2026 modifiant les annexes II et III du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de cyflufénamid, de fénazaquine et de nicotine présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0459",
+   "date": "2026-02-24",
+   "title": "Règlement d’exécution (UE) 2026/459 de la Commission du 24 février 2026 modifiant le règlement d’exécution (UE) 2019/1793 en ce qui concerne le renforcement temporaire des contrôles officiels et les mesures d’urgence régissant l’entrée dans l’Union d’huile d’acide arachidonique originaire de Chine",
+   "act": "32019R1793",
+   "label": "Règl. 2019/1793 (contrôles renforcés à l'import)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R0215",
+   "date": "2026-01-29",
+   "title": "Règlement (UE) 2026/215 de la Commission du 29 janvier 2026 modifiant les annexes II et V du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de dimoxystrobine, d’éthéphon et de propamocarbe présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0194",
+   "date": "2026-01-28",
+   "title": "Règlement d’exécution (UE) 2026/194 de la Commission du 28 janvier 2026 modifiant le règlement d’exécution (UE) 2019/1793 relatif au renforcement temporaire des contrôles officiels et aux mesures d’urgence régissant l’entrée dans l’Union de certains biens provenant de certains pays tiers, mettant en œuvre les règlements (UE) 2017/625 et (CE) no 178/2002 du Parlement européen et du Conseil",
+   "act": "32019R1793",
+   "label": "Règl. 2019/1793 (contrôles renforcés à l'import)",
+   "kind": "regle"
+  },
+  {
+   "celex": "32026R0147",
+   "date": "2026-01-22",
+   "title": "Règlement (UE) 2026/147 de la Commission du 22 janvier 2026 modifiant les annexes II et V du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus de benfluraline, de benthiavalicarb et de penflufène présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  },
+  {
+   "celex": "32026R0140",
+   "date": "2026-01-22",
+   "title": "Règlement (UE) 2026/140 de la Commission du 22 janvier 2026 modifiant les annexes II et III du règlement (CE) no 396/2005 du Parlement européen et du Conseil en ce qui concerne les limites maximales applicables aux résidus d’acéquinocyl, de chlorméquat, de métalaxyl-M, de pyraclostrobine, de sulfoxaflor et de trifloxystrobine présents dans ou sur certains produits",
+   "act": "32005R0396",
+   "label": "Règl. 396/2005 (LMR)",
+   "kind": "lmr"
+  }
+ ],
+ "watch": {
+  "32005R0396": "Règl. 396/2005 (LMR)",
+  "32002R0178": "Règl. 178/2002 (sécurité des denrées)",
+  "32017R0625": "Règl. 2017/625 (contrôles officiels)",
+  "32019R1793": "Règl. 2019/1793 (contrôles renforcés à l'import)",
+  "32019R1715": "Règl. 2019/1715 (IMSOC / RASFF)",
+  "32026R0765": "Règl. 2026/765 (échantillonnage, incertitude)",
+  "32018R0848": "Règl. 2018/848 (bio)",
+  "32016R0127": "Règl. 2016/127 (infantile)",
+  "32009R1107": "Règl. 1107/2009 (produits phytopharmaceutiques)"
+ },
+ "fr": {
+  "read": 72,
+  "hits": [
+   {
+    "ref": "DGAL/SDEIGIR/2026-778",
+    "url": "https://info.agriculture.gouv.fr/boagri/instruction-2026-778",
+    "date": "2026-12-15",
+    "title": "Dispositif PSPC - Dispositions spécifiques relatives à la mise en œuvre du plan de surveillance des résidus de pesticides dans les denrées alimentaires d'origine animale - Année 2027",
+    "hit": true
+   },
+   {
+    "ref": "DGAL/SDEIGIR/2026-780",
+    "url": "https://info.agriculture.gouv.fr/boagri/instruction-2026-780",
+    "date": "2026-12-15",
+    "title": "Dispositif PSPC - Plans de surveillance et de contrôle des résidus de pesticides dans les denrées alimentaires d’origine végétale, le miel et l’alimentation infantile - Année 2027",
+    "hit": true
+   }
+  ]
+ },
+ "clauses": {
+  "32023R0334": {
+   "ok": true,
+   "applies": "2026-03-07",
+   "before": "2026-03-07",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005 dans son libellé antérieur aux modifications apportées par le présent règlement continue de s’appliquer aux produits obtenus ou importés dans l’Union avant le 7 mars 2026.",
+   "except": null
+  },
+  "32024R0341": {
+   "ok": true,
+   "applies": "2024-08-12",
+   "before": "2024-08-12",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits obtenus ou importés dans l’Union avant le 12 août 2024.",
+   "except": null
+  },
+  "32024R0345": {
+   "ok": true,
+   "applies": "2024-08-12",
+   "before": "2024-08-12",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été obtenus ou importés dans l’Union avant le 12 août 2024.",
+   "except": null
+  },
+  "32024R0352": {
+   "ok": true,
+   "applies": "2024-08-12",
+   "before": "2024-08-12",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans son libellé antérieur aux modifications apportées par le présent règlement, continue de s’appliquer aux aliments produits dans l’Union ou importés dans l’Union avant le 12 août 2024, à l’exception de la famoxadone dans ou sur les raisins de table et du prochloraz dans ou sur les grenades et les papayes.",
+   "except": "à l’exception de la famoxadone dans ou sur les raisins de table et du prochloraz dans ou sur les grenades et les papayes."
+  },
+  "32024R0376": {
+   "ok": true,
+   "applies": "2024-08-14",
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32024R0398": {
+   "ok": true,
+   "applies": "2024-08-19",
+   "before": "2024-08-19",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été obtenus ou importés dans l’Union avant le 19 août 2024.",
+   "except": null
+  },
+  "32024R0891": {
+   "ok": true,
+   "applies": "2024-10-14",
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32024R1077": {
+   "ok": true,
+   "applies": "2024-11-06",
+   "before": "2024-11-06",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans son libellé antérieur aux modifications apportées par le présent règlement, continue de s’appliquer aux produits mis sur le marché dans l’Union avant le 6 novembre 2024.",
+   "except": null
+  },
+  "32024R1314": {
+   "ok": true,
+   "applies": "2024-12-05",
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32024R1342": {
+   "ok": true,
+   "applies": "2024-06-11",
+   "before": "2024-06-11",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans son libellé antérieur aux modifications apportées par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché de l’Union avant le 11 juin 2024, à l’exception des LMR applicables à la deltaméthrine présente sur les poires, les pommes de terre et les laitues et au thiabendazole présent dans les papayes.",
+   "except": "à l’exception des LMR applicables à la deltaméthrine présente sur les poires, les pommes de terre et les laitues et au thiabendazole présent dans les papayes."
+  },
+  "32024R2609": {
+   "ok": true,
+   "applies": "2025-04-28",
+   "before": "2025-04-28",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans son libellé antérieur aux modifications apportées par le présent règlement, continue de s’appliquer à tous les produits mis sur le marché dans l’Union avant le 28 avril 2025, sauf en ce qui concerne le tebufenpyrad présent dans ou sur les raisins de table.",
+   "except": "sauf en ce qui concerne le tebufenpyrad présent dans ou sur les raisins de table."
+  },
+  "32024R2612": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32024R2619": {
+   "ok": true,
+   "applies": "2025-04-29",
+   "before": "2025-04-29",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 29 avril 2025.",
+   "except": null
+  },
+  "32024R2633": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32024R2640": {
+   "ok": true,
+   "applies": "2025-04-30",
+   "before": "2025-04-30",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 30 avril 2025.",
+   "except": null
+  },
+  "32024R2711": {
+   "ok": true,
+   "applies": "2025-05-12",
+   "before": "2025-05-12",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 12 mai 2025, à l’exception des poires, des pêches, des framboises (rouges ou jaunes), des poivrons doux/piments doux, des choux de Chine/petsaï et des laitues.",
+   "except": "à l’exception des poires, des pêches, des framboises (rouges ou jaunes), des poivrons doux/piments doux, des choux de Chine/petsaï et des laitues."
+  },
+  "32025R0115": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32025R0146": {
+   "ok": true,
+   "applies": "2025-08-19",
+   "before": "2025-08-19",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 19 août 2025.",
+   "except": null
+  },
+  "32025R0158": {
+   "ok": true,
+   "applies": "2025-08-19",
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32025R0195": {
+   "ok": true,
+   "applies": "2025-08-24",
+   "before": "2025-08-24",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans son libellé antérieur aux modifications apportées par le présent règlement, continue de s’appliquer aux produits mis sur le marché dans l’Union avant le 24 août 2025.",
+   "except": null
+  },
+  "32025R0581": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32025R1163": {
+   "ok": true,
+   "applies": "2026-01-06",
+   "before": "2026-01-06",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 6 janvier 2026.",
+   "except": null
+  },
+  "32025R1164": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32025R1212": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32025R1305": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32025R2473": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R0140": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R0147": {
+   "ok": true,
+   "applies": "2026-08-12",
+   "before": "2026-08-12",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits obtenus ou importés dans l’Union avant le 12 août 2026.",
+   "except": null
+  },
+  "32026R0215": {
+   "ok": true,
+   "applies": "2026-08-19",
+   "before": "2026-08-19",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 19 août 2026, sauf pour l’éthéphon présent dans ou sur les pommes et les myrtilles et pour le propamocarbe présent dans ou sur les laitues.",
+   "except": "sauf pour l’éthéphon présent dans ou sur les pommes et les myrtilles et pour le propamocarbe présent dans ou sur les laitues."
+  },
+  "32026R0742": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R0751": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R0752": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R0840": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R0876": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R1314": {
+   "ok": true,
+   "applies": "2027-01-06",
+   "before": "2027-01-06",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue de s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 6 janvier 2027.",
+   "except": null
+  },
+  "32026R1546": {
+   "ok": true,
+   "applies": "2027-01-29",
+   "before": "2027-01-29",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans son libellé antérieur aux modifications apportées par le présent règlement, continue de s’appliquer aux produits mis sur le marché dans l’Union avant le 29 janvier 2027, sauf en ce qui concerne la carbendazime présente dans les pamplemousses, les oranges, les papayes et les mangues, et le thiophanate-méthyl présent dans les pamplemousses, les oranges, les mandarines, les papayes et les mangues.",
+   "except": "sauf en ce qui concerne la carbendazime présente dans les pamplemousses, les oranges, les papayes et les mangues, et le thiophanate-méthyl présent dans les pamplemousses, les oranges, les mandarines, les papayes et les mangues."
+  },
+  "32026R2289": {
+   "ok": true,
+   "applies": null,
+   "before": null,
+   "clause": null,
+   "except": null
+  },
+  "32026R2299": {
+   "ok": true,
+   "applies": "2027-05-05",
+   "before": "2027-05-05",
+   "clause": "Article 2 Le règlement (CE) n o 396/2005, dans sa rédaction en vigueur avant sa modification par le présent règlement, continue à s’appliquer aux produits qui ont été mis sur le marché dans l’Union avant le 5 mai 2027.",
+   "except": null
+  }
+ }
+}

@@ -1,0 +1,22 @@
+name: Tests
+on:
+  push: { branches: [main], paths: ["app/**", "tests/**", "pipeline/**"] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node --test tests/*.test.js
+      - run: python3 app/build.py /tmp/index.html
+      - run: node tests/browser.mjs /tmp/index.html /tmp/shots
+  live:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { part: [lmr, links, quotes] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/check_live.py ${{ matrix.part }}
