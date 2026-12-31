@@ -181,7 +181,7 @@
   "32009R1107": "Règl. 1107/2009 (produits phytopharmaceutiques)"
  },
  "fr": {
-  "read": 72,
+  "read": 64,
   "status": {
    "DGAL/SDSSA/2025-118": {
     "status": "EnVigueur",
@@ -191,7 +191,7 @@
    "DGAL/SDEIGIR/2026-780": {
     "status": "EnVigueur",
     "by": null,
-    "read": true
+    "read": false
    },
    "DGAL/SDSSA/2023-14": {
     "status": "EnVigueur",
@@ -200,6 +200,13 @@
    }
   },
   "hits": [
+   {
+    "ref": "DGAL/SDSPV/2026-823",
+    "url": "https://info.agriculture.gouv.fr/boagri/instruction-2026-823",
+    "date": "2026-12-24",
+    "title": "Liste des produits phytopharmaceutiques de biocontrôle, au titre des articles L.253-5 et L.253-7 du code rural et de la pêche maritime.",
+    "hit": true
+   },
    {
     "ref": "DGAL/SDEIGIR/2026-778",
     "url": "https://info.agriculture.gouv.fr/boagri/instruction-2026-778",
